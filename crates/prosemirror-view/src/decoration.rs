@@ -406,6 +406,10 @@ pub struct DecorationGroup {
 }
 
 impl DecorationGroup {
+    pub fn is_empty(&self) -> bool {
+        self.members.is_empty() || self.members.iter().all(|set| set.is_empty())
+    }
+
     pub fn map(&self, mapping: &Mapping, node: &Node) -> Self {
         Self { members: self.members.iter().map(|set| set.map(mapping, node)).filter(|set| !set.is_empty()).collect() }
     }
