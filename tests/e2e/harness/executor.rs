@@ -1,6 +1,6 @@
 use prosemirror_commands as commands;
 use prosemirror_history::{close_history, history, redo, undo, HistoryOptions};
-use prosemirror_model::Schema;
+use prosemirror_model::{Fragment, Schema};
 use prosemirror_state::{EditorState, EditorStateConfig, Selection, Transaction};
 use prosemirror_test_builder::test_schema;
 use prosemirror_transform::Step;
@@ -192,8 +192,8 @@ impl ActionExecutor {
                     let to = client_b.get("to").and_then(|v| v.as_u64()).unwrap_or(from as u64) as usize;
                     let insert = client_b.get("insert").and_then(|v| v.as_str()).unwrap_or("");
                     let mut tr = state.tr();
-                    tr.replace_with(from, to, self.schema.text(insert, None).into());
-                    tr.set_meta("addToHistory", false);
+                    tr.replace_with(from, to, Fragment::from_nodes(vec![self.schema.text(insert, None)]));
+                    tr.set_meta("addToHistory", Value::Bool(false));
                     *state = state.apply(&tr);
                 }
                 if let Some(exp) = &action.expected {
