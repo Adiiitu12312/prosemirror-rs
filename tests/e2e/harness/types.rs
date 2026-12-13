@@ -67,6 +67,9 @@ pub struct Action {
     pub client_a: Option<Value>,
     #[serde(rename = "clientB")]
     pub client_b: Option<Value>,
+    pub remote: Option<bool>,
+    #[serde(rename = "addToHistory")]
+    pub add_to_history: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

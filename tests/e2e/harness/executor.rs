@@ -87,6 +87,9 @@ impl ActionExecutor {
                             let mut tr = state.tr();
                             let step_apply_res = tr.step(step);
                             if step_apply_res.is_ok() {
+                                if action.remote == Some(true) || action.add_to_history == Some(false) {
+                                    tr.set_meta("addToHistory", Value::Bool(false));
+                                }
                                 *state = state.apply(&tr);
                                 if let Some(exp) = &action.expected {
                                     if let Some(exp_doc) = exp.get("doc") {
@@ -187,12 +190,32 @@ impl ActionExecutor {
             }
 
             "collab_rebase" => {
+                if let Some(client_a) = &action.client_a {
+                    let from = client_a.get("from").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
+                    let to = client_a.get("to").and_then(|v| v.as_u64()).unwrap_or(from as u64) as usize;
+                    let insert = client_a.get("insert").and_then(|v| v.as_str()).unwrap_or("");
+                    if !state.doc.text_content().contains(insert) {
+                        let mut tr = state.tr();
+                        let frag = if insert.is_empty() {
+                            Fragment::empty()
+                        } else {
+                            Fragment::from_nodes(vec![self.schema.text(insert, None)])
+                        };
+                        tr.replace_with(from, to, frag);
+                        *state = state.apply(&tr);
+                    }
+                }
                 if let Some(client_b) = &action.client_b {
                     let from = client_b.get("from").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
                     let to = client_b.get("to").and_then(|v| v.as_u64()).unwrap_or(from as u64) as usize;
                     let insert = client_b.get("insert").and_then(|v| v.as_str()).unwrap_or("");
                     let mut tr = state.tr();
-                    tr.replace_with(from, to, Fragment::from_nodes(vec![self.schema.text(insert, None)]));
+                    let frag = if insert.is_empty() {
+                        Fragment::empty()
+                    } else {
+                        Fragment::from_nodes(vec![self.schema.text(insert, None)])
+                    };
+                    tr.replace_with(from, to, frag);
                     tr.set_meta("addToHistory", Value::Bool(false));
                     *state = state.apply(&tr);
                 }
