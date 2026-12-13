@@ -63,6 +63,10 @@ pub struct Action {
     pub query: Option<String>,
     pub target: Option<String>,
     pub expected: Option<Value>,
+    #[serde(rename = "clientA")]
+    pub client_a: Option<Value>,
+    #[serde(rename = "clientB")]
+    pub client_b: Option<Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

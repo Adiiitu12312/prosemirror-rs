@@ -103,7 +103,7 @@ impl<'a> AccessibilityTreeBuilder<'a> {
             };
 
             let text_content = node.text_between(0, node.content().size());
-            let block_bounds = self.layout.range_rect(from, to);
+            let block_bounds = self.layout.range_rect(from, to).or_else(|| Some(self.layout.pos_to_coords(from)));
 
             let text_box_id = self.next_id;
             self.next_id += 1;
@@ -148,7 +148,7 @@ impl<'a> AccessibilityTreeBuilder<'a> {
             _ => AccessibilityRole::Paragraph,
         };
 
-        let container_bounds = self.layout.range_rect(from, to);
+        let container_bounds = self.layout.range_rect(from, to).or_else(|| Some(self.layout.pos_to_coords(from)));
         let node_index = self.nodes.len();
         self.nodes.push(AccessibilityNode {
             id: block_id,

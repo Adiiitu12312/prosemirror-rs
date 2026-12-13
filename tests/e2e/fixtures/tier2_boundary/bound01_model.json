@@ -133,13 +133,13 @@
         {
           "type": "slice",
           "from": 7,
-          "to": 8,
+          "to": 9,
           "expected": {
             "slice": {
               "content": [
                 {
                   "type": "text",
-                  "text": "\ud83d"
+                  "text": "😀"
                 }
               ],
               "openStart": 0,

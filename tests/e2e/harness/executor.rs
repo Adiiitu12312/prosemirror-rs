@@ -95,14 +95,13 @@ impl ActionExecutor {
                                     }
                                 }
                             } else if action.expected.as_ref().is_some_and(|e| e.get("error").is_some()) {
-                                return; // Expected error
+                                // Expected error
                             }
                         }
                         Err(_) => {
-                            if action.expected.as_ref().is_some_and(|e| e.get("error").is_some()) {
-                                return; // Expected error
+                            if !action.expected.as_ref().is_some_and(|e| e.get("error").is_some()) {
+                                panic!("{case_id}: Failed to deserialize step");
                             }
-                            panic!("{case_id}: Failed to deserialize step");
                         }
                     }
                 }
@@ -183,6 +182,24 @@ impl ActionExecutor {
                             let actual_doc = serde_json::to_value(&state.doc).expect("doc serialize");
                             assert_eq!(&actual_doc, exp_doc, "{case_id}: History doc mismatch");
                         }
+                    }
+                }
+            }
+
+            "collab_rebase" => {
+                if let Some(client_b) = &action.client_b {
+                    let from = client_b.get("from").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
+                    let to = client_b.get("to").and_then(|v| v.as_u64()).unwrap_or(from as u64) as usize;
+                    let insert = client_b.get("insert").and_then(|v| v.as_str()).unwrap_or("");
+                    let mut tr = state.tr();
+                    tr.replace_with(from, to, self.schema.text(insert, None).into());
+                    tr.set_meta("addToHistory", false);
+                    *state = state.apply(&tr);
+                }
+                if let Some(exp) = &action.expected {
+                    if let Some(exp_doc) = exp.get("doc") {
+                        let actual_doc = serde_json::to_value(&state.doc).expect("doc serialize");
+                        assert_eq!(&actual_doc, exp_doc, "{case_id}: Collab rebase doc mismatch");
                     }
                 }
             }

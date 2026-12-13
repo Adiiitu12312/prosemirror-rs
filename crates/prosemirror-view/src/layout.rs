@@ -38,56 +38,56 @@ impl ViewLayout {
         let line_height = 24.0;
         let char_width = 8.5; // Default glyph metric approximation for shaping backend
 
-        let mut doc_pos = 0;
-        let doc = &state.doc;
+        state.doc.descendants(|node, pos, _parent, _index| {
+            if node.is_textblock() {
+                let block_start = pos + 1;
+                let mut cur_x = 0.0;
+                let mut clusters = Vec::new();
+                let mut doc_pos = block_start;
 
-        for block in &doc.content().children {
-            doc_pos += 1; // Open tag
-            let block_start = doc_pos;
-            let mut cur_x = 0.0;
-            let mut clusters = Vec::new();
-
-            for inline_node in &block.content().children {
-                if inline_node.is_text() {
-                    let text = inline_node.text().unwrap_or("");
-                    let mut cluster_pos = doc_pos;
-                    for ch in text.chars() {
-                        let w = char_width;
-                        let u16_len = ch.len_utf16();
-                        clusters.push(GlyphCluster {
-                            pos: cluster_pos,
-                            len: u16_len,
-                            rect: LayoutRect {
-                                x: cur_x,
-                                y: cur_y,
-                                width: w,
-                                height: line_height,
-                            },
-                            text: ch.to_string(),
-                        });
-                        cur_x += w;
-                        cluster_pos += u16_len;
+                for inline_node in &node.content().children {
+                    if inline_node.is_text() {
+                        let text = inline_node.text().unwrap_or("");
+                        let mut cluster_pos = doc_pos;
+                        for ch in text.chars() {
+                            let w = char_width;
+                            let u16_len = ch.len_utf16();
+                            clusters.push(GlyphCluster {
+                                pos: cluster_pos,
+                                len: u16_len,
+                                rect: LayoutRect {
+                                    x: cur_x,
+                                    y: cur_y,
+                                    width: w,
+                                    height: line_height,
+                                },
+                                text: ch.to_string(),
+                            });
+                            cur_x += w;
+                            cluster_pos += u16_len;
+                        }
+                        doc_pos += inline_node.node_size();
                     }
-                    doc_pos += inline_node.node_size();
                 }
+
+                let block_end = doc_pos;
+                lines.push(LineLayout {
+                    rect: LayoutRect {
+                        x: 0.0,
+                        y: cur_y,
+                        width: cur_x.min(max_width),
+                        height: line_height,
+                    },
+                    clusters,
+                    from: block_start,
+                    to: block_end,
+                });
+
+                cur_y += line_height + 4.0;
+                return false;
             }
-
-            let block_end = doc_pos;
-            lines.push(LineLayout {
-                rect: LayoutRect {
-                    x: 0.0,
-                    y: cur_y,
-                    width: cur_x.min(max_width),
-                    height: line_height,
-                },
-                clusters,
-                from: block_start,
-                to: block_end,
-            });
-
-            cur_y += line_height + 4.0;
-            doc_pos += 1; // Close tag
-        }
+            true
+        });
 
         Self {
             lines,
