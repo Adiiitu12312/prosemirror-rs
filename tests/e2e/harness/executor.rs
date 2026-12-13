@@ -277,21 +277,28 @@ impl ActionExecutor {
         match name {
             "joinBackward" => commands::join_backward(state, dispatch),
             "joinForward" => commands::join_forward(state, dispatch),
+            "joinUp" => commands::join_up(state, dispatch),
+            "joinDown" => commands::join_down(state, dispatch),
+            "deleteSelection" => commands::delete_selection(state, dispatch),
+            "selectAll" => commands::select_all(state, dispatch),
             "splitBlock" => commands::split_block(state, dispatch),
             "lift" => commands::lift(state, dispatch),
             "wrapIn" => {
                 let node_name = args.and_then(|a| a.first()).and_then(|v| v.as_str()).unwrap_or("blockquote");
-                commands::wrap_in(node_name, None)(state, dispatch)
+                let attrs = args.and_then(|a| a.get(1)).cloned();
+                commands::wrap_in(node_name, attrs)(state, dispatch)
             }
             "setBlockType" => {
                 let node_name = args.and_then(|a| a.first()).and_then(|v| v.as_str()).unwrap_or("heading");
-                commands::set_block_type(node_name, None)(state, dispatch)
+                let attrs = args.and_then(|a| a.get(1)).cloned();
+                commands::set_block_type(node_name, attrs)(state, dispatch)
             }
             "toggleMark" => {
                 let mark_name = args.and_then(|a| a.first()).and_then(|v| v.as_str()).unwrap_or("strong");
-                commands::toggle_mark(mark_name, None)(state, dispatch)
+                let attrs = args.and_then(|a| a.get(1)).cloned();
+                commands::toggle_mark(mark_name, attrs)(state, dispatch)
             }
-            _ => true,
+            _ => false,
         }
     }
 }
