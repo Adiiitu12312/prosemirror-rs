@@ -13,7 +13,8 @@
     "test:oracle": "node oracle/test_oracle.js",
     "test:parity-exceptions": "node oracle/parity-exceptions.mjs",
     "fuzz:oracle": "node oracle/fuzz_oracle.js",
-    "fixtures": "node oracle/generate_fixtures.js"
+    "fixtures": "node oracle/generate_fixtures.js",
+    "test:tier5": "node scripts/run_tier5_adversarial.mjs"
   },
   "dependencies": {
     "orderedmap": "2.1.1",
