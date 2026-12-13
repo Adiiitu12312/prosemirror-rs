@@ -394,3 +394,143 @@ fn accessibility_tree_builds_nested_lists_and_tracks_focus() {
         focused_node.role
     );
 }
+
+#[test]
+fn layout_doc_pos_synchronization_with_non_text_inline_nodes() {
+    let br = test_schema().node_type("hard_break").unwrap().create(None, None, None);
+    let doc = prosemirror_test_builder::build_doc(|ctx| {
+        ctx.wrap_block("doc", |inner| {
+            vec![prosemirror_test_builder::p(vec![
+                prosemirror_test_builder::text("A")(inner),
+                br,
+                prosemirror_test_builder::text("B")(inner),
+            ])(inner)]
+        })
+    }).node;
+
+    let state = EditorState::create(EditorStateConfig {
+        schema: test_schema().clone(),
+        doc: Some(doc),
+        selection: None,
+        stored_marks: None,
+        plugins: Vec::new(),
+    });
+
+    let layout = ViewLayout::build(&state, 400.0);
+    assert_eq!(layout.lines.len(), 1);
+    let line = &layout.lines[0];
+    assert_eq!(line.from, 1);
+    assert_eq!(line.to, 4, "line.to must equal 4 (1 + len('A') + node_size(br) + len('B'))");
+
+    assert_eq!(line.clusters.len(), 3);
+    assert_eq!(line.clusters[0].pos, 1);
+    assert_eq!(line.clusters[0].len, 1);
+    assert_eq!(line.clusters[0].text, "A");
+
+    assert_eq!(line.clusters[1].pos, 2, "hard_break cluster must be at pos 2");
+    assert_eq!(line.clusters[1].len, 1);
+
+    assert_eq!(line.clusters[2].pos, 3, "character 'B' cluster must be at pos 3, synchronized after hard_break");
+    assert_eq!(line.clusters[2].len, 1);
+    assert_eq!(line.clusters[2].text, "B");
+
+    // pos_to_coords verification
+    let coords_b = layout.pos_to_coords(3);
+    assert_eq!(coords_b.x, line.clusters[2].rect.x);
+
+    let coords_end = layout.pos_to_coords(4);
+    assert_eq!(coords_end.x, line.rect.x + line.rect.width);
+}
+
+#[test]
+fn layout_range_rect_boundary_does_not_overexpand() {
+    let doc = doc!(p!("hello world")).node;
+    let state = EditorState::create(EditorStateConfig {
+        schema: test_schema().clone(),
+        doc: Some(doc),
+        selection: None,
+        stored_marks: None,
+        plugins: Vec::new(),
+    });
+
+    let layout = ViewLayout::build(&state, 400.0);
+    assert_eq!(layout.lines.len(), 1);
+    let line = &layout.lines[0];
+    assert!(line.rect.width > 20.0, "Line width must be wider than caret box");
+
+    // Inter-block start boundary query (0 to 1) - no text clusters enclosed
+    let rect_start = layout.range_rect(0, 1).expect("range_rect(0, 1) must return a rect");
+    assert_eq!(rect_start.x, 0.0);
+    assert_eq!(rect_start.width, 2.0, "Boundary query (0, 1) must produce 2.0 caret width, not full line width");
+
+    // Inter-block end boundary query (12 to 13) - after line content, before doc close
+    let rect_end = layout.range_rect(12, 13).expect("range_rect(12, 13) must return a rect");
+    assert_eq!(rect_end.x, line.rect.x + line.rect.width);
+    assert_eq!(rect_end.width, 2.0, "Trailing boundary query (12, 13) must produce 2.0 caret width");
+}
+
+#[test]
+fn layout_pos_to_coords_supports_surrogate_pair_interior_offsets() {
+    // Emoji 🚀 is U+1F680 (2 UTF-16 code units)
+    let doc = doc!(p!("🚀 rocket")).node;
+    let state = EditorState::create(EditorStateConfig {
+        schema: test_schema().clone(),
+        doc: Some(doc),
+        selection: None,
+        stored_marks: None,
+        plugins: Vec::new(),
+    });
+
+    let layout = ViewLayout::build(&state, 400.0);
+    let line = &layout.lines[0];
+    assert_eq!(line.clusters[0].pos, 1);
+    assert_eq!(line.clusters[0].len, 2, "Emoji cluster must have UTF-16 len 2");
+
+    // Leading offset (pos 1)
+    let coords_lead = layout.pos_to_coords(1);
+    assert_eq!(coords_lead.x, line.clusters[0].rect.x);
+    assert_eq!(coords_lead.y, line.clusters[0].rect.y);
+
+    // Interior surrogate pair offset (pos 2) must match cluster coordinate instead of falling back to (0.0, 0.0)
+    let coords_interior = layout.pos_to_coords(2);
+    assert_eq!(coords_interior.x, line.clusters[0].rect.x, "Interior offset must match cluster x");
+    assert_eq!(coords_interior.y, line.clusters[0].rect.y, "Interior offset must match cluster y");
+    assert_eq!(coords_interior, coords_lead);
+}
+
+#[test]
+fn selection_handles_hit_target_clamped_to_non_negative_x() {
+    let doc = doc!(p!("hello world")).node;
+    // Caret at left margin pos 1
+    let state = EditorState::create(EditorStateConfig {
+        schema: test_schema().clone(),
+        doc: Some(doc.clone()),
+        selection: Some(Selection::cursor(1)),
+        stored_marks: None,
+        plugins: Vec::new(),
+    });
+
+    let layout = ViewLayout::build(&state, 400.0);
+    let physics = HandlePhysics::default(); // touch_target_size = 44.0
+
+    // Collapsed selection at left margin
+    let handles = SelectionHandles::compute(&state, &layout, &physics, false, None);
+    let anchor = handles.anchor_handle.expect("anchor handle must exist");
+    assert_eq!(anchor.pos, 1);
+    assert_eq!(anchor.caret_rect.x, 0.0);
+    assert!(anchor.hit_target.x >= 0.0, "Collapsed hit_target.x must be clamped >= 0.0, got {}", anchor.hit_target.x);
+    assert_eq!(anchor.hit_target.x, 0.0);
+
+    // Range selection starting at left margin (pos 1 to pos 6)
+    let range_state = EditorState::create(EditorStateConfig {
+        schema: test_schema().clone(),
+        doc: Some(doc),
+        selection: Some(Selection::text(1, 6)),
+        stored_marks: None,
+        plugins: Vec::new(),
+    });
+    let range_handles = SelectionHandles::compute(&range_state, &layout, &physics, false, None);
+    let start_handle = range_handles.anchor_handle.expect("start handle must exist");
+    assert!(start_handle.hit_target.x >= 0.0, "Range start hit_target.x must be clamped >= 0.0, got {}", start_handle.hit_target.x);
+    assert_eq!(start_handle.hit_target.x, 0.0);
+}

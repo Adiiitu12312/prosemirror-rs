@@ -65,7 +65,7 @@ impl SelectionHandles {
                     height: physics.grabber_radius * 2.0,
                 },
                 hit_target: LayoutRect {
-                    x: caret.x - physics.touch_target_size / 2.0,
+                    x: (caret.x - physics.touch_target_size / 2.0).max(0.0),
                     y: caret.y + caret.height - 10.0,
                     width: physics.touch_target_size,
                     height: physics.touch_target_size,
@@ -94,7 +94,7 @@ impl SelectionHandles {
                     height: physics.grabber_radius * 2.0,
                 },
                 hit_target: LayoutRect {
-                    x: from_caret.x - physics.touch_target_size,
+                    x: (from_caret.x - physics.touch_target_size).max(0.0),
                     y: from_caret.y - physics.touch_target_size / 2.0,
                     width: physics.touch_target_size,
                     height: physics.touch_target_size,
@@ -111,7 +111,7 @@ impl SelectionHandles {
                     height: physics.grabber_radius * 2.0,
                 },
                 hit_target: LayoutRect {
-                    x: to_caret.x - 10.0,
+                    x: (to_caret.x - 10.0).max(0.0),
                     y: to_caret.y + to_caret.height - 10.0,
                     width: physics.touch_target_size,
                     height: physics.touch_target_size,

@@ -235,7 +235,7 @@ export class ViewLayout {
   posToCoords(pos) {
     for (const line of this.lines) {
       for (const cluster of line.clusters) {
-        if (cluster.pos === pos) {
+        if (pos >= cluster.pos && pos < cluster.pos + cluster.len) {
           return new LayoutRect(cluster.rect.x, cluster.rect.y, 2.0, cluster.rect.height);
         }
       }
@@ -276,9 +276,10 @@ export class ViewLayout {
         }
       }
       if (!lineMatched && line.from <= to && line.to >= from) {
-        minX = Math.min(minX, line.rect.x);
+        const x = from >= line.to ? line.rect.x + line.rect.width : line.rect.x;
+        minX = Math.min(minX, x);
         minY = Math.min(minY, line.rect.y);
-        maxX = Math.max(maxX, line.rect.x + line.rect.width);
+        maxX = Math.max(maxX, x + 2.0);
         maxY = Math.max(maxY, line.rect.y + line.rect.height);
         found = true;
       }
@@ -374,7 +375,7 @@ export class SelectionHandles {
           physics.grabberRadius * 2.0
         ),
         new LayoutRect(
-          caret.x - physics.touchTargetSize / 2.0,
+          Math.max(0.0, caret.x - physics.touchTargetSize / 2.0),
           caret.y + caret.height - 10.0,
           physics.touchTargetSize,
           physics.touchTargetSize
@@ -399,7 +400,7 @@ export class SelectionHandles {
           physics.grabberRadius * 2.0
         ),
         new LayoutRect(
-          fromCaret.x - physics.touchTargetSize,
+          Math.max(0.0, fromCaret.x - physics.touchTargetSize),
           fromCaret.y - physics.touchTargetSize / 2.0,
           physics.touchTargetSize,
           physics.touchTargetSize
@@ -416,7 +417,7 @@ export class SelectionHandles {
           physics.grabberRadius * 2.0
         ),
         new LayoutRect(
-          toCaret.x - 10.0,
+          Math.max(0.0, toCaret.x - 10.0),
           toCaret.y + toCaret.height - 10.0,
           physics.touchTargetSize,
           physics.touchTargetSize

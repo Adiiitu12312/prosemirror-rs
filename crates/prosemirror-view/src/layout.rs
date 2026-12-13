@@ -66,8 +66,25 @@ impl ViewLayout {
                             cur_x += w;
                             cluster_pos += u16_len;
                         }
-                        doc_pos += inline_node.node_size();
+                    } else {
+                        let size = inline_node.node_size();
+                        if size > 0 {
+                            let w = char_width;
+                            clusters.push(GlyphCluster {
+                                pos: doc_pos,
+                                len: size,
+                                rect: LayoutRect {
+                                    x: cur_x,
+                                    y: cur_y,
+                                    width: w,
+                                    height: line_height,
+                                },
+                                text: String::new(),
+                            });
+                            cur_x += w;
+                        }
                     }
+                    doc_pos += inline_node.node_size();
                 }
 
                 let block_end = doc_pos;
@@ -99,7 +116,7 @@ impl ViewLayout {
     pub fn pos_to_coords(&self, pos: usize) -> LayoutRect {
         for line in &self.lines {
             for cluster in &line.clusters {
-                if cluster.pos == pos {
+                if pos >= cluster.pos && pos < cluster.pos + cluster.len {
                     return LayoutRect {
                         x: cluster.rect.x,
                         y: cluster.rect.y,
@@ -153,9 +170,14 @@ impl ViewLayout {
                 }
             }
             if !line_matched && line.from <= to && line.to >= from {
-                min_x = min_x.min(line.rect.x);
+                let x = if from >= line.to {
+                    line.rect.x + line.rect.width
+                } else {
+                    line.rect.x
+                };
+                min_x = min_x.min(x);
                 min_y = min_y.min(line.rect.y);
-                max_x = max_x.max(line.rect.x + line.rect.width);
+                max_x = max_x.max(x + 2.0);
                 max_y = max_y.max(line.rect.y + line.rect.height);
                 found = true;
             }
