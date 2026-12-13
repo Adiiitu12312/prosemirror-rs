@@ -1,0 +1,57 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact15_multi_os_golden_fixtures",
+  "featureName": "multi_os_golden_fixtures",
+  "category": "Cross-Feature Interactions",
+  "description": "Multi-OS Remote CI Verification <-> Golden Fixtures Validation",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_15",
+      "name": "multi_os_golden_fixtures",
+      "description": "Multi-OS Remote CI Verification <-> Golden Fixtures Validation",
+      "features": [
+        "feat17_multi_os_ci",
+        "feat18_upstream_parity",
+        "feat08_clean_manifests"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "multi-os fixture validation"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ci_matrix_covers_3_os",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

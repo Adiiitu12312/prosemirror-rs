@@ -1,0 +1,177 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://prosemirror-rs.org/schemas/fixture.schema.json",
+  "title": "ProseMirror-rs E2E Test Fixture",
+  "description": "JSON Schema validating opaque-box ProseMirror-rs test fixtures across all 4 tiers",
+  "type": "object",
+  "required": [
+    "version",
+    "tier",
+    "featureId",
+    "cases"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "tier": {
+      "type": "integer",
+      "enum": [1, 2, 3, 4, 5]
+    },
+    "featureId": {
+      "type": "string"
+    },
+    "featureName": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "initial",
+          "actions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^T[1-5]_[A-Z0-9_]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "boundaryCondition": {
+            "type": "string"
+          },
+          "features": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "complexity": {
+            "type": "string"
+          },
+          "initial": {
+            "type": "object",
+            "required": ["doc"],
+            "properties": {
+              "doc": {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                  "type": { "type": "string" },
+                  "content": { "type": "array" },
+                  "attrs": { "type": "object" },
+                  "marks": { "type": "array" }
+                }
+              },
+              "selection": {
+                "type": ["object", "null"],
+                "properties": {
+                  "type": { "type": "string" },
+                  "anchor": { "type": "integer" },
+                  "head": { "type": "integer" },
+                  "node": { "type": "integer" },
+                  "from": { "type": "integer" },
+                  "to": { "type": "integer" }
+                }
+              },
+              "storedMarks": {
+                "type": ["array", "null"]
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "slice",
+                    "step",
+                    "command",
+                    "text",
+                    "key",
+                    "selection",
+                    "history",
+                    "paste",
+                    "layout_query",
+                    "accessibility_query",
+                    "composition",
+                    "diff_fuzz_ipc",
+                    "diff_fuzz_verify_invariants",
+                    "parity_exception_check",
+                    "render_query",
+                    "touch_handles_compute",
+                    "ime_delete_previous_grapheme_cluster",
+                    "system_assertion",
+                    "collab_rebase",
+                    "adversarial_stress",
+                    "upstream_verify_suite",
+                    "custom_schema_parse",
+                    "google_docs_paste"
+                  ]
+                },
+                "from": { "type": "integer" },
+                "to": { "type": "integer" },
+                "step": { "type": "object" },
+                "command": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string" },
+                    "args": { "type": "array" }
+                  }
+                },
+                "text": { "type": "string" },
+                "key": { "type": "string" },
+                "control": { "type": "boolean" },
+                "shift": { "type": "boolean" },
+                "alt": { "type": "boolean" },
+                "action": { "type": "string" },
+                "query": { "type": "string" },
+                "pos": { "type": "integer" },
+                "point": {
+                  "type": "array",
+                  "items": { "type": "number" }
+                },
+                "phase": { "type": "string" },
+                "target": { "type": "string" },
+                "expected": { "type": "object" }
+              }
+            }
+          },
+          "invariants": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "parityRequirement": {
+            "type": "string",
+            "enum": ["strict", "exception_permitted"]
+          }
+        }
+      }
+    }
+  }
+}

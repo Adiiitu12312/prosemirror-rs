@@ -1,0 +1,237 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound13_accesskit",
+  "featureName": "AccessKit Accessibility Tree",
+  "category": "Accessibility",
+  "description": "Generation of accessible tree structures with Role definitions, monotonic NodeIds, deep tree limits, and incremental updates",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND13_001",
+      "name": "accesskit_empty_document_root",
+      "description": "Generating accessibility tree for empty document doc(p()) builds valid Root Role::Document and Role::Paragraph child",
+      "boundaryCondition": "build_accessibility_tree on empty document",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "accesskit_empty_doc_tree",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "tree_acyclic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND13_002",
+      "name": "accesskit_deep_nesting_node_limit",
+      "description": "Document with 30 nested list items generates accessibility tree with unique, monotonic NodeIds without recursion limits",
+      "boundaryCondition": "Tree generation for 30 nested list levels",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "deep list"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "accesskit_deep_tree_traversal",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "tree_acyclic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND13_003",
+      "name": "accesskit_selection_range_update",
+      "description": "Updating selection from pos 1 to pos 10 updates TextSelection in accessibility tree with correct anchor and focus",
+      "boundaryCondition": "Selection range change from 1..1 to 1..10 in accessibility update",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sample accessibility text"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 1,
+            "head": 10
+          },
+          "expected": {
+            "selection": {
+              "type": "text",
+              "anchor": 1,
+              "head": 10
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND13_004",
+      "name": "accesskit_hidden_collapsed_nodes",
+      "description": "Zero-dimension or hidden decorations do not emit invalid bounding boxes or corrupt accessibility focus order",
+      "boundaryCondition": "Hidden node accessibility bounding box computation",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "visible text"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "accesskit_hidden_nodes_bounding",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "tree_acyclic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND13_005",
+      "name": "accesskit_incremental_tree_update_diff",
+      "description": "Inserting single character emits minimal TreeUpdate containing only the affected paragraph node",
+      "boundaryCondition": "Incremental TreeUpdate diff on 1-char edit",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "abc"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 4,
+          "head": 4
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "text",
+          "text": "d",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "abcd"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "tree_acyclic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

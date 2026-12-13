@@ -1,0 +1,323 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound07_test_builder",
+  "featureName": "Test Builder DSL",
+  "category": "Test Construction DSL",
+  "description": "Declarative document construction, tag strings, cursor position anchors, and default attribute fallbacks",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND07_001",
+      "name": "builder_empty_tag_positions",
+      "description": "DSL tag string with <cursor> in empty paragraph resolves to exact cursor pos 1",
+      "boundaryCondition": "doc(p(\"<cursor>\")) tag resolution",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 1,
+            "head": 1
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            },
+            "selection": {
+              "type": "text",
+              "anchor": 1,
+              "head": 1
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND07_002",
+      "name": "builder_unclosed_mark_tags_error",
+      "description": "DSL input with unmatched/unclosed mark syntax triggers descriptive parse error",
+      "boundaryCondition": "Malformed builder string with unclosed mark delimiter",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "builder_malformed_syntax_rejection",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND07_003",
+      "name": "builder_adjacent_tag_anchors",
+      "description": "Adjacent <a><b> selection anchors at identical offset produce zero-width selection range (anchor == head)",
+      "boundaryCondition": "doc(p(\"Hello<a><b>World\"))",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "HelloWorld"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 6,
+            "head": 6
+          },
+          "expected": {
+            "selection": {
+              "type": "text",
+              "anchor": 6,
+              "head": 6
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND07_004",
+      "name": "builder_nested_overlapping_marks_dsl",
+      "description": "DSL constructing overlapping mark spans generates valid normalized text nodes with ordered mark sets",
+      "boundaryCondition": "doc(p(strong(\"a\", em(\"b\")), em(\"c\")))",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "strong"
+                    }
+                  ],
+                  "text": "a"
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "strong"
+                    },
+                    {
+                      "type": "em"
+                    }
+                  ],
+                  "text": "b"
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "em"
+                    }
+                  ],
+                  "text": "c"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 1,
+          "to": 4,
+          "expected": {
+            "slice": {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ],
+                      "text": "a"
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        },
+                        {
+                          "type": "em"
+                        }
+                      ],
+                      "text": "b"
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "em"
+                        }
+                      ],
+                      "text": "c"
+                    }
+                  ]
+                }
+              ],
+              "openStart": 1,
+              "openEnd": 1
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND07_005",
+      "name": "builder_custom_attrs_empty_or_defaults",
+      "description": "DSL construction of nodes with omitted attributes properly populates schema default values",
+      "boundaryCondition": "heading node constructed without explicit level attribute defaults to level 1",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Title"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 1,
+          "to": 6,
+          "expected": {
+            "slice": {
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 1
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Title"
+                    }
+                  ]
+                }
+              ],
+              "openStart": 1,
+              "openEnd": 1
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

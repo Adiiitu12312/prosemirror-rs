@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact07_ime_shaping_backspace",
+  "featureName": "ime_composition_grapheme_backspace",
+  "category": "Cross-Feature Interactions",
+  "description": "IME Composition <-> cosmic-text Shaping <-> Grapheme Cluster Backspace",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_07",
+      "name": "ime_composition_grapheme_backspace",
+      "description": "IME Composition <-> cosmic-text Shaping <-> Grapheme Cluster Backspace",
+      "features": [
+        "feat15_touch_ime",
+        "feat14_cosmic_text",
+        "feat12_native_layout"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Devanagari: "
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 13,
+          "head": 13
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "composition",
+          "phase": "commit",
+          "text": "नमस्ते",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Devanagari: नमस्ते"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "ime_delete_previous_grapheme_cluster",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Devanagari: नम"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

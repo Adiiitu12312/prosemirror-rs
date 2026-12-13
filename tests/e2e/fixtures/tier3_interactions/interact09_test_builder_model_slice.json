@@ -1,0 +1,74 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact09_test_builder_model_slice",
+  "featureName": "test_builder_dsl_model_slice",
+  "category": "Cross-Feature Interactions",
+  "description": "Test Builder DSL <-> Model Document Equality <-> Slice Extraction",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_09",
+      "name": "test_builder_dsl_model_slice",
+      "description": "Test Builder DSL <-> Model Document Equality <-> Slice Extraction",
+      "features": [
+        "feat07_test_builder",
+        "feat01_model"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hello "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "em"
+                    }
+                  ],
+                  "text": "world"
+                },
+                {
+                  "type": "text",
+                  "text": "!"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 8
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 1,
+          "to": 8,
+          "expected": {
+            "slice": {
+              "openStart": 1,
+              "openEnd": 1
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

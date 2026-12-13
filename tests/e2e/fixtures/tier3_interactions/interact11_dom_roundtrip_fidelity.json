@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact11_dom_roundtrip_fidelity",
+  "featureName": "dom_serialization_parsing_roundtrip",
+  "category": "Cross-Feature Interactions",
+  "description": "Model Serialization (to_dom) <-> DOM Parser (from_dom) Round-Trip Fidelity",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_11",
+      "name": "dom_serialization_parsing_roundtrip",
+      "description": "Model Serialization (to_dom) <-> DOM Parser (from_dom) Round-Trip Fidelity",
+      "features": [
+        "feat01_model",
+        "feat02_dom"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 2
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Header Title"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Normal text, "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "strong"
+                    }
+                  ],
+                  "text": "bold text"
+                },
+                {
+                  "type": "text",
+                  "text": ", and "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "em"
+                    }
+                  ],
+                  "text": "italic text"
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "blockquote",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Blockquote line"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "dom_roundtrip_exact",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

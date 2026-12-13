@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound14_cosmic_text",
+  "featureName": "cosmic-text Shaping & Rendering",
+  "category": "Font Shaping & Rendering",
+  "description": "Font shaping, missing glyph fallbacks (.notdef), complex ZWJ emoji sequences, bidi text runs, and surface resizing",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND14_001",
+      "name": "cosmic_text_missing_glyph_fallback",
+      "description": "Shaping text containing unmapped unicode character (e.g. private use U+E000) falls back to .notdef without panic",
+      "boundaryCondition": "Shaping string with unmapped codepoint \\u{E000}",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Glyph: "
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "cosmic_text_missing_glyph",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND14_002",
+      "name": "cosmic_text_zwj_emoji_sequence",
+      "description": "Shaping complex ZWJ emoji sequence (family emoji: 👨‍👩‍👧‍👦) produces a single shaped cluster with coherent advance",
+      "boundaryCondition": "Shaping family emoji ZWJ sequence (\\u{1F468}\\u{200D}\\u{1F469}\\u{200D}\\u{1F467}\\u{200D}\\u{1F466})",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Family: 👨‍👩‍👧‍👦"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "cosmic_text_zwj_cluster",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND14_003",
+      "name": "cosmic_text_bidi_mixed_direction_layout",
+      "description": "Shaping mixed LTR and RTL text runs computes correct visual cluster ordering and caret advance",
+      "boundaryCondition": "Shaping bidirectional string: \"English עברית Arabic العربية 123\"",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "English עברית Arabic العربية 123"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "cosmic_text_bidi_ordering",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND14_004",
+      "name": "cosmic_text_zero_length_buffer_shaping",
+      "description": "Shaping an empty string creates a valid Buffer with 1 empty line, 0 glyphs, and line height equal to font size",
+      "boundaryCondition": "Shaping empty string \"\"",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "cosmic_text_empty_buffer",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND14_005",
+      "name": "cosmic_text_softbuffer_surface_resize_boundary",
+      "description": "Resizing softbuffer rendering surface to (0, 0) or (1, 1) handles minimal dimensions without division by zero",
+      "boundaryCondition": "Surface buffer resize to (0, 0)",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "cosmic_text_surface_resize_zero",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

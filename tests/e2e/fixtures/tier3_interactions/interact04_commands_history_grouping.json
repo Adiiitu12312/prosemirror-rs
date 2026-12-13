@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact04_commands_history_grouping",
+  "featureName": "commands_history_grouping",
+  "category": "Cross-Feature Interactions",
+  "description": "Editing Commands (splitBlock) <-> History Grouping <-> Transaction Metadata",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_04",
+      "name": "commands_history_grouping",
+      "description": "Editing Commands (splitBlock) <-> History Grouping <-> Transaction Metadata",
+      "features": [
+        "feat06_commands",
+        "feat05_history",
+        "feat04_state"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "First line"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "splitBlock",
+            "args": []
+          },
+          "expected": {
+            "handled": true
+          }
+        },
+        {
+          "type": "history",
+          "action": "undo",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "First line"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "step_invertible"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

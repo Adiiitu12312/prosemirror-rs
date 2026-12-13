@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 4,
+  "featureId": "workflow02_richtext_publication",
+  "featureName": "richtext_publication_pipeline",
+  "category": "Real-World Workflows",
+  "description": "Rich-Text Publication Workflow: Article authoring with headings, nested lists, blockquotes, code blocks, and DOM round-trip",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T4_SCN_02",
+      "name": "richtext_publication_pipeline",
+      "description": "Rich-Text Publication Workflow: Article authoring with headings, nested lists, blockquotes, code blocks, and DOM round-trip",
+      "complexity": "High",
+      "features": [
+        "feat01_model",
+        "feat02_dom",
+        "feat03_transform",
+        "feat06_commands",
+        "feat07_test_builder",
+        "feat12_native_layout"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Building Fast Rust Editors"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "strong"
+                    }
+                  ],
+                  "text": "Author: "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "em"
+                    }
+                  ],
+                  "text": "ProseMirror Team"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "wrapIn",
+            "args": [
+              "blockquote"
+            ]
+          },
+          "expected": {
+            "handled": true
+          }
+        },
+        {
+          "type": "system_assertion",
+          "target": "dom_roundtrip_exact",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

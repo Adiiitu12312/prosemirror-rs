@@ -1,0 +1,90 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact05_accesskit_selection_layout",
+  "featureName": "accesskit_selection_layout_boxes",
+  "category": "Cross-Feature Interactions",
+  "description": "AccessKit Tree Update <-> Selection Change <-> ViewLayout Line Boxes",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_05",
+      "name": "accesskit_selection_layout_boxes",
+      "description": "AccessKit Tree Update <-> Selection Change <-> ViewLayout Line Boxes",
+      "features": [
+        "feat13_accesskit",
+        "feat04_state",
+        "feat12_native_layout"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Chapter 1"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Introductory content"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 2,
+          "head": 2
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "accessibility_query",
+          "query": "build_tree",
+          "expected": {
+            "rootId": 1,
+            "roles": [
+              "Document",
+              "Heading",
+              "Paragraph"
+            ]
+          }
+        },
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 14,
+            "head": 14
+          }
+        },
+        {
+          "type": "accessibility_query",
+          "query": "focus",
+          "expected": {
+            "focusRole": "Paragraph"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

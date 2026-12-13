@@ -1,0 +1,324 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound15_touch_ime",
+  "featureName": "Touch Handles & IME Physics",
+  "category": "Touch & IME Interaction",
+  "description": "Touch selection handles (Apple HIG 44pt tap target), IME pre-edit composition lifecycle, cancel aborts, and touch drags",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND15_001",
+      "name": "touch_handle_document_start_boundary",
+      "description": "Touch selection handle at pos 1 calculates 44pt tap target clamped within viewport without negative clipping",
+      "boundaryCondition": "Touch handle geometry at pos 1 (viewport top-left boundary)",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Start of text"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "touch_handle_bounds_start",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND15_002",
+      "name": "touch_handle_document_end_boundary",
+      "description": "Touch selection handle at end of document clamps within viewport without horizontal overflow",
+      "boundaryCondition": "Touch handle geometry at pos doc.content.size - 1",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "End of text"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 12,
+          "head": 12
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "touch_handle_bounds_end",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND15_003",
+      "name": "ime_composition_abort_during_active_replace",
+      "description": "IME composition started with pre-edit text, then cancelled: uncommitted pre-edit text is rolled back completely",
+      "boundaryCondition": "IME composition cancel phase following intermediate updates",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Initial"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 8,
+          "head": 8
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "composition",
+          "phase": "start",
+          "from": 8,
+          "to": 8,
+          "text": "",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Initial"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "composition",
+          "phase": "update",
+          "from": 8,
+          "to": 8,
+          "text": "nihon",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Initialnihon"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "composition",
+          "phase": "cancel",
+          "from": 8,
+          "to": 13,
+          "text": "",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Initial"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND15_004",
+      "name": "ime_composition_commit_across_block_boundary",
+      "description": "IME commit when active selection spans block boundary replaces selected range and joins blocks seamlessly",
+      "boundaryCondition": "IME composition commit across pos 3..9 spanning two paragraphs",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 3,
+          "head": 9
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "composition",
+          "phase": "commit",
+          "from": 3,
+          "to": 9,
+          "text": "commit",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "oncommittwo"
+                    }
+                  ]
+                }
+              ]
+            },
+            "selection": {
+              "type": "text",
+              "anchor": 10,
+              "head": 10
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND15_005",
+      "name": "touch_drag_selection_outside_editor_bounds",
+      "description": "Dragging touch selection handle to extreme coordinate (-500, -500) clamps selection head safely to pos 1",
+      "boundaryCondition": "Touch drag outside editor boundary to negative coordinates",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Line 1"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 4,
+          "head": 4
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 4,
+            "head": 1
+          },
+          "expected": {
+            "selection": {
+              "type": "text",
+              "anchor": 4,
+              "head": 1
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact12_zero_wasm_native_isolation",
+  "featureName": "zero_wasm_native_isolation",
+  "category": "Cross-Feature Interactions",
+  "description": "Zero Wasm-Bindgen Dependency Leakage <-> Native Core Crates Isolation",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_12",
+      "name": "zero_wasm_native_isolation",
+      "description": "Zero Wasm-Bindgen Dependency Leakage <-> Native Core Crates Isolation",
+      "features": [
+        "feat16_zero_wasm",
+        "feat08_clean_manifests",
+        "feat12_native_layout"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "dependency isolation"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "default_dependencies_no_wasm",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

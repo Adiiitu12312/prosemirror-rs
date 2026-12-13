@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat08_clean_manifests",
+  "featureName": "Clean Manifests & Zero Lints",
+  "category": "Workspace",
+  "description": "Workspace manifests cleanliness, unused dependencies elimination, and clippy compliance",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT08_001",
+      "name": "manifest_no_unused_smallvec",
+      "description": "`prosemirror-transform/Cargo.toml` must NOT contain unused `smallvec` dependency.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "manifest check"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "manifests_no_unused_deps",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "workspace_manifests_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT08_002",
+      "name": "workspace_resolver_v2_declaration",
+      "description": "Root `Cargo.toml` declares `resolver = \"2\"` managing exactly 24 workspace members.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "manifest check"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "workspace_resolver_version_2",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "workspace_manifests_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT08_003",
+      "name": "clippy_clean_core_crates",
+      "description": "Core crates pass clippy without compiler warnings or errors under `-D warnings`.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "clippy_zero_warnings_core",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "workspace_manifests_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT08_004",
+      "name": "no_deprecated_features_or_syntax",
+      "description": "Workspace manifests and code contain no deprecated Cargo features or edition 2021 compiler lints.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "cargo_check_zero_warnings",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "workspace_manifests_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT08_005",
+      "name": "workspace_inheritance_consistency",
+      "description": "Member crates inherit common package attributes and shared dependencies via workspace inheritance.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "manifest check"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "workspace_dependencies_inherited",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "workspace_manifests_valid"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

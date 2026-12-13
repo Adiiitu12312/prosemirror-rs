@@ -1,5 +1,6 @@
 use unicode_segmentation::UnicodeSegmentation;
 use prosemirror_state::{EditorState, Selection, Transaction};
+use prosemirror_transform::Mapping;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ImeState {
@@ -11,6 +12,7 @@ pub enum ImeState {
     },
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImeHandler {
     pub state: ImeState,
 }
@@ -25,6 +27,16 @@ impl ImeHandler {
     pub fn new() -> Self {
         Self {
             state: ImeState::Idle,
+        }
+    }
+
+    pub fn map_through(&mut self, mapping: &Mapping) {
+        if let ImeState::Composing { ref mut from, ref mut to, .. } = self.state {
+            *from = mapping.map(*from, -1);
+            *to = mapping.map(*to, 1);
+            if *from > *to {
+                *to = *from;
+            }
         }
     }
 

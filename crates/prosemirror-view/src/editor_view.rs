@@ -77,6 +77,18 @@ impl<H: ViewHost> EditorView<H> {
         &self.props
     }
 
+    pub fn layout(&self) -> &ViewLayout {
+        &self.layout
+    }
+
+    pub fn decorations(&self) -> &DecorationGroup {
+        &self.decorations
+    }
+
+    pub fn ime(&self) -> &ImeHandler {
+        &self.ime
+    }
+
     pub fn editable(&self) -> bool {
         self.host.is_some() && self.props.editable.as_ref().is_none_or(|editable| editable(&self.state))
     }
@@ -123,14 +135,24 @@ impl<H: ViewHost> EditorView<H> {
         if self.host.is_none() || transaction.before() != &self.state.doc {
             return false;
         }
+        let is_external_non_comp = self.composing() && transaction.get_meta("composition").is_none();
         if let Some(dispatch) = &mut self.props.dispatch_transaction {
+            let mapping = is_external_non_comp.then(|| transaction.mapping().clone());
             let Some(state) = dispatch(&self.state, transaction) else { return false };
+            if let Some(ref m) = mapping {
+                self.ime.map_through(m);
+            }
             self.update_state(state);
             return true;
         }
         let applied = self.state.apply_transaction(&transaction);
         if applied.transactions.is_empty() {
             return false;
+        }
+        if is_external_non_comp {
+            for tr in &applied.transactions {
+                self.ime.map_through(tr.mapping());
+            }
         }
         self.update_state(applied.state);
         true

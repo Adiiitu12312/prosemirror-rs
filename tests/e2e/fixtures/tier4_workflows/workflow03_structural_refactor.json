@@ -1,0 +1,113 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 4,
+  "featureId": "workflow03_structural_refactor",
+  "featureName": "structural_refactoring_session",
+  "category": "Real-World Workflows",
+  "description": "Complex Structural Refactoring: Table cell and blockquote cross-boundary selection, deletion, slice splicing, and unwrapping",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T4_SCN_03",
+      "name": "structural_refactoring_session",
+      "description": "Complex Structural Refactoring: Table cell and blockquote cross-boundary selection, deletion, slice splicing, and unwrapping",
+      "complexity": "High",
+      "features": [
+        "feat01_model",
+        "feat03_transform",
+        "feat04_state",
+        "feat06_commands",
+        "feat19_adversarial_hardening"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "blockquote",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Paragraph in quote 1"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Paragraph in quote 2"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 5,
+          "head": 25
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 5,
+            "to": 25,
+            "slice": {
+              "content": [],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "blockquote",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Pararagraph in quote 2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "command",
+          "command": {
+            "name": "lift",
+            "args": []
+          },
+          "expected": {
+            "handled": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

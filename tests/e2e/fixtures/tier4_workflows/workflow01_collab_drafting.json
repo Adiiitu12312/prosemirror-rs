@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 4,
+  "featureId": "workflow01_collab_drafting",
+  "featureName": "collaborative_drafting_session",
+  "category": "Real-World Workflows",
+  "description": "Collaborative Drafting Workflow: Multi-client concurrent editing, server rebasing, local undo branch preservation, and convergence",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T4_SCN_01",
+      "name": "collaborative_drafting_session",
+      "description": "Collaborative Drafting Workflow: Multi-client concurrent editing, server rebasing, local undo branch preservation, and convergence",
+      "complexity": "High",
+      "features": [
+        "feat01_model",
+        "feat03_transform",
+        "feat04_state",
+        "feat05_history",
+        "feat09_diff_fuzz_protocol",
+        "feat10_invariants"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Project Architecture"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Initial draft overview."
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 23,
+          "head": 23
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 46,
+            "to": 46,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": " High performance."
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 1
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Project Architecture"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Initial draft overview. High performance."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "collab_rebase",
+          "clientA": {
+            "from": 45,
+            "to": 45,
+            "insert": " High performance."
+          },
+          "clientB": {
+            "from": 1,
+            "to": 21,
+            "insert": "Core Engine Specification"
+          },
+          "expected": {
+            "converged": true,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 1
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Core Engine Specification"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Initial draft overview. High performance."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "history",
+          "action": "undo",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 1
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Core Engine Specification"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Initial draft overview."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "step_map_sound",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

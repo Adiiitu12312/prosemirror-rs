@@ -1,0 +1,353 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound01_model",
+  "featureName": "Model Document Tree & Fragments",
+  "category": "Model & Structure",
+  "description": "Immutable document tree, fragments, node indexing, slice replace, and unicode boundaries",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND01_001",
+      "name": "slice_zero_length_doc_boundary",
+      "description": "Zero-length slice at document root boundary pos 0..0 returns empty slice with 0 openStart/openEnd",
+      "boundaryCondition": "Zero-length slice at pos 0..0 in root document",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 0,
+          "to": 0,
+          "expected": {
+            "slice": null
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "slice_size_consistent",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND01_002",
+      "name": "fragment_empty_text_node_rejection",
+      "description": "Attempting to create or insert empty text node (size 0) throws RangeError or is normalized away",
+      "boundaryCondition": "Creation of text node with empty string \"\"",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hello"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 1,
+            "to": 1,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": ""
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "error": "Empty text nodes are not allowed"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND01_003",
+      "name": "slice_utf16_surrogate_boundary",
+      "description": "Slicing text containing 4-byte UTF-16 surrogate emoji at middle of surrogate cluster preserves code unit slice safely",
+      "boundaryCondition": "Slice at pos 7..8 into 2-unit surrogate pair emoji at pos 7..9",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hello 😀 world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 7,
+          "head": 7
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 7,
+          "to": 8,
+          "expected": {
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\ud83d"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "slice_size_consistent",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND01_004",
+      "name": "max_depth_nesting_traversal",
+      "description": "Deeply nested block hierarchy (depth 30) resolved and traversed without stack overflow",
+      "boundaryCondition": "Document tree nested 30 levels deep in blockquotes",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "blockquote",
+              "content": [
+                {
+                  "type": "blockquote",
+                  "content": [
+                    {
+                      "type": "blockquote",
+                      "content": [
+                        {
+                          "type": "blockquote",
+                          "content": [
+                            {
+                              "type": "blockquote",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "deep content"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 6,
+          "to": 18,
+          "expected": {
+            "slice": {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "deep content"
+                    }
+                  ]
+                }
+              ],
+              "openStart": 1,
+              "openEnd": 1
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "slice_size_consistent",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND01_005",
+      "name": "fragment_replace_child_at_extremities",
+      "description": "Replacing first child (index 0) and last child in a multi-child fragment updates fragment boundaries cleanly",
+      "boundaryCondition": "Fragment child replacement at index 0 and index childCount-1",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "first"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "middle"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "last"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 0,
+            "to": 7,
+            "slice": {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "initial"
+                    }
+                  ]
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "initial"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "middle"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "last"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_map_sound",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

@@ -56,8 +56,25 @@ fn test_spike_ios_selection_handles() {
 
     // Apple HIG 44pt minimum touch target check
     let anchor = handles.anchor_handle.unwrap();
+    let head = handles.head_handle.unwrap();
     assert_eq!(anchor.hit_target.width, 44.0);
     assert_eq!(anchor.hit_target.height, 44.0);
+    assert_eq!(anchor.pos, 1);
+    assert_eq!(head.pos, 6);
+
+    // Backward selection: anchor at 6, head at 1 (not inverted)
+    let backward_state = EditorState::create(EditorStateConfig {
+        schema: test_schema().clone(),
+        doc: Some(state.doc.clone()),
+        selection: Some(Selection::text(6, 1)),
+        stored_marks: None,
+        plugins: Vec::new(),
+    });
+    let backward_handles = SelectionHandles::compute(&backward_state, &layout, &physics, false, None);
+    let b_anchor = backward_handles.anchor_handle.expect("anchor handle exists");
+    let b_head = backward_handles.head_handle.expect("head handle exists");
+    assert_eq!(b_anchor.pos, 6, "backward selection anchor must remain at anchor pos 6");
+    assert_eq!(b_head.pos, 1, "backward selection head must remain at head pos 1");
 }
 
 #[test]
@@ -111,6 +128,14 @@ fn test_spike_accesskit_screen_reader_tree() {
 
     assert_eq!(tree_update.root_id, 1);
     assert!(tree_update.nodes.len() >= 4); // Root + 2 Paragraphs + TextBoxes
+    assert_ne!(tree_update.focus_id, 0);
+    assert!(tree_update.nodes.iter().any(|n| n.id == tree_update.focus_id));
+    for node in &tree_update.nodes {
+        assert!(node.bounds.is_some(), "node {:?} should have bounding box", node.id);
+        let b = node.bounds.unwrap();
+        assert!(b.width > 0.0);
+        assert!(b.height > 0.0);
+    }
 }
 
 #[test]

@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact19_mark_add_remove_stepmap",
+  "featureName": "mark_add_remove_stepmap_rollback",
+  "category": "Cross-Feature Interactions",
+  "description": "Custom Mark Add/Remove <-> StepMap Range Fusion <-> History Rollback",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_19",
+      "name": "mark_add_remove_stepmap_rollback",
+      "description": "Custom Mark Add/Remove <-> StepMap Range Fusion <-> History Rollback",
+      "features": [
+        "feat03_transform",
+        "feat05_history",
+        "feat01_model"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Formatted text span"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "addMark",
+            "from": 1,
+            "to": 10,
+            "mark": {
+              "type": "strong"
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ],
+                      "text": "Formatted"
+                    },
+                    {
+                      "type": "text",
+                      "text": " text span"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "history",
+          "action": "undo",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Formatted text span"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

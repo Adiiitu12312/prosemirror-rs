@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat05_history",
+  "featureName": "Undo/Redo History",
+  "category": "Core History",
+  "description": "Undo and redo stacks, inverted step replay, and history grouping",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT05_001",
+      "name": "single_step_undo_redo_cycle",
+      "description": "Typing text, undoing reverts to the initial document, and redoing restores the typed text.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Start"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "single_step_undo_redo_cycle",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT05_002",
+      "name": "close_history_event_grouping",
+      "description": "Calling `closeHistory` isolates consecutive transactions into separate undo events.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 2,
+          "head": 2
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "close_history_event_grouping",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT05_003",
+      "name": "undo_selection_restoration",
+      "description": "Undoing a replacement restores the original selection anchor and head exactly.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Word"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "undo_selection_restoration",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT05_004",
+      "name": "branch_preserving_redo_invalidation",
+      "description": "Performing a new edit after undo invalidates the redo branch (`redoDepth` drops to 0).",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Root"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 5,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "branch_preserving_redo_invalidation",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT05_005",
+      "name": "deep_history_compaction_recovery",
+      "description": "Sequential undos across 5 separate operations restore the initial document without divergence.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Base"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 5,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "deep_history_compaction_recovery",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

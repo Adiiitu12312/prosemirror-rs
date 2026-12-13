@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact10_commands_join_canjoin",
+  "featureName": "commands_join_backward_can_join",
+  "category": "Cross-Feature Interactions",
+  "description": "Editing Commands (joinBackward/joinForward) <-> Structure Alterations (canJoin/lift)",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_10",
+      "name": "commands_join_backward_can_join",
+      "description": "Editing Commands (joinBackward/joinForward) <-> Structure Alterations (canJoin/lift)",
+      "features": [
+        "feat06_commands",
+        "feat03_transform",
+        "feat01_model"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Paragraph A"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Paragraph B"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 14,
+          "head": 14
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "joinBackward",
+            "args": []
+          },
+          "expected": {
+            "handled": true,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Paragraph AParagraph B"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

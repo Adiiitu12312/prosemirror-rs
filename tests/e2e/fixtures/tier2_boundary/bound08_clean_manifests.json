@@ -1,0 +1,193 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound08_clean_manifests",
+  "featureName": "Clean Manifests & Zero Lints",
+  "category": "Toolchain & Workspace",
+  "description": "Cargo workspace cleanliness, zero unused dependencies, clean --no-default-features compilation, and clippy compliance",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND08_001",
+      "name": "manifest_unused_dependency_detection",
+      "description": "All 24 crate manifests contain zero unused dependencies, specifically verifying no unused smallvec",
+      "boundaryCondition": "Dependency audit across 24 Cargo.toml files for unused smallvec",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "manifest audit"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "manifests_no_unused_deps",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND08_002",
+      "name": "feature_flag_no_default_features_compilation",
+      "description": "All crates compile cleanly with --no-default-features without missing type definitions or broken trait bounds",
+      "boundaryCondition": "Cargo check with --no-default-features on all workspace crates",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "manifests_no_default_features_clean",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND08_003",
+      "name": "workspace_inheritance_integrity",
+      "description": "All member crates inherit version, edition, license, repository, and core crates from workspace root",
+      "boundaryCondition": "Audit of workspace = true inheritance across all crates",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "workspace_inheritance_check",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND08_004",
+      "name": "clippy_pedantic_zero_warning_assertion",
+      "description": "Cargo clippy executes with -D warnings and passes with exactly 0 warnings across all targets",
+      "boundaryCondition": "Clippy audit with -D warnings",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "clippy_zero_warnings",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND08_005",
+      "name": "manifest_circular_dependency_absence",
+      "description": "Cargo workspace dependency graph is a strict directed acyclic graph (DAG) with zero cycles",
+      "boundaryCondition": "Acyclic graph check across 24 workspace member crates",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "workspace_graph_acyclic",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

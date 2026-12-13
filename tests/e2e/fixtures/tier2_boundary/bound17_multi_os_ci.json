@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound17_multi_os_ci",
+  "featureName": "Multi-OS Remote CI Verification",
+  "category": "CI & Multi-Platform",
+  "description": "Cross-platform verification across Ubuntu, Windows, and macOS, handling path separators (/ vs \\), CRLF vs LF, and exit codes",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND17_001",
+      "name": "ci_path_separator_normalization",
+      "description": "Test fixture loader accepts both forward slashes (/) and backward slashes (\\) transparently",
+      "boundaryCondition": "Path normalization of \"tests/e2e/fixtures\" and \"tests\\\\e2e\\\\fixtures\"",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "path_normalization",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND17_002",
+      "name": "ci_crlf_vs_lf_line_ending_parsing",
+      "description": "Parsing text containing CRLF (\\r\\n) normalizes to standard LF (\\n) without extra character offsets",
+      "boundaryCondition": "String \"Line 1\\r\\nLine 2\\rLine 3\\nLine 4\" line break normalization",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "paste",
+          "text": "Line 1\r\nLine 2\rLine 3\nLine 4",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Line 1"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Line 2"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Line 3"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Line 4"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND17_003",
+      "name": "ci_git_checkout_autocrlf_tolerance",
+      "description": "Fixture JSON deserialization produces identical character counts regardless of git core.autocrlf configuration",
+      "boundaryCondition": "JSON fixture parsing under CRLF vs LF",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "git_crlf_tolerance",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND17_004",
+      "name": "ci_matrix_three_os_completion",
+      "description": "GitHub Actions workflow configuration defines and verifies ubuntu-latest, windows-latest, and macos-latest",
+      "boundaryCondition": "CI matrix coverage for all 3 major desktop OS platforms",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ci_matrix_covers_3_os",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND17_005",
+      "name": "ci_process_exit_code_propagation",
+      "description": "Failing test assertion returns exit code 1, correctly detected by PowerShell $LASTEXITCODE and Bash $?",
+      "boundaryCondition": "Exit code propagation on test failure",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "exit_code_propagation",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

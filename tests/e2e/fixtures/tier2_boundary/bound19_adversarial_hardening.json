@@ -1,0 +1,258 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound19_adversarial_hardening",
+  "featureName": "Tier 5 Adversarial Coverage Hardening",
+  "category": "Adversarial Stress Hardening",
+  "description": "Adversarial step sequence stress testing, randomized multi-step inverted roundtrips, and concurrent rebase stress",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND19_001",
+      "name": "adversarial_rapid_interleaved_steps_stress",
+      "description": "Stress test: 100 rapid interleaved insertions and deletions at boundary offsets preserve document validity",
+      "boundaryCondition": "100 alternating insertions/deletions at pos 1 and pos end",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial seed"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "adversarial_100_step_stress",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_map_sound",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND19_002",
+      "name": "adversarial_nested_slice_replace_depth_stress",
+      "description": "Replacing slice at depth 10 with slice of depth 12 correctly calculates boundary openStart/openEnd gaps",
+      "boundaryCondition": "Deep slice replacement across depth 10 -> depth 12 boundary",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "deep seed"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "adversarial_deep_slice_replace",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "tree_acyclic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND19_003",
+      "name": "adversarial_zero_width_space_injection",
+      "description": "Injecting high density of ZWNJ (\\u{200C}), ZWJ (\\u{200D}), and BOM (\\u{FEFF}) preserves unicode offset mapping",
+      "boundaryCondition": "Document containing sequence \"ZWJ\\u{200D}ZWNJ\\u{200C}BOM\\u{FEFF}END\"",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ZWJ‍ZWNJ‌BOM﻿END"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 4,
+          "head": 4
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 3,
+          "to": 5,
+          "expected": {
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "‍Z"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "slice_size_consistent",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND19_004",
+      "name": "adversarial_inverted_step_sequence_stress",
+      "description": "Sequence of 30 randomized steps inverted in reverse order restores initial document byte-for-byte",
+      "boundaryCondition": "30-step random transformation sequence inverted and undone",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Title"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Para 1"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Para 2"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "adversarial_30_step_inversion_roundtrip",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND19_005",
+      "name": "adversarial_transaction_rebase_race_condition",
+      "description": "Rebasing 5 concurrent transactions against a common base state preserves convergence and step map sound invariants",
+      "boundaryCondition": "Concurrent 5-way transaction rebase stress",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Concurrent base"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "adversarial_rebase_convergence",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_map_sound",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

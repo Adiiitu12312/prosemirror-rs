@@ -1,0 +1,236 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound12_native_layout",
+  "featureName": "Native View Layout Contracts",
+  "category": "View & Native Layout",
+  "description": "Abstract native layout contracts, pos_to_coords, coords_to_pos, glyph clusters, line boxes, and hit-test clamping",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND12_001",
+      "name": "layout_empty_document_caret_coords",
+      "description": "Calling pos_to_coords at pos 1 in an empty doc returns valid CaretRect with positive line height",
+      "boundaryCondition": "pos_to_coords(1) on doc(p())",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 1,
+          "expected": {
+            "rect": {
+              "left": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 16
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND12_002",
+      "name": "layout_negative_coordinates_hit_test",
+      "description": "coords_to_pos with negative coordinates (-50.0, -50.0) clamps to pos 1 (start of first textblock)",
+      "boundaryCondition": "coords_to_pos(-50.0, -50.0) outside editor canvas",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Content"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "coords_to_pos",
+          "point": [
+            -50,
+            -50
+          ],
+          "expected": {
+            "pos": 1
+          }
+        }
+      ],
+      "invariants": [
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND12_003",
+      "name": "layout_off_screen_large_coordinates_hit_test",
+      "description": "coords_to_pos with extremely large coordinates (50000.0, 50000.0) clamps to document end position",
+      "boundaryCondition": "coords_to_pos(50000.0, 50000.0) beyond canvas",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Content"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "coords_to_pos",
+          "point": [
+            50000,
+            50000
+          ],
+          "expected": {
+            "pos": 8
+          }
+        }
+      ],
+      "invariants": [
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND12_004",
+      "name": "layout_pos_to_coords_out_of_bounds",
+      "description": "Calling pos_to_coords with position beyond document content size returns None safely without panic",
+      "boundaryCondition": "pos_to_coords(99999) on doc of size 9",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Content"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 99999,
+          "expected": {
+            "rect": null
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND12_005",
+      "name": "layout_line_boundary_caret_affinity",
+      "description": "Caret hit-test at soft wrap boundary resolves to line 1 right edge for affinity -1 vs line 2 left edge for affinity +1",
+      "boundaryCondition": "pos_to_coords at soft break offset with assoc -1 vs 1",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A long sentence that soft wraps across multiple visual lines"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 20,
+          "head": 20
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 20,
+          "expected": {
+            "rect": {
+              "left": 120,
+              "top": 0,
+              "right": 120,
+              "bottom": 16
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound02_dom",
+  "featureName": "DOM Serialization & Parsing",
+  "category": "Serialization & Parsing",
+  "description": "1-to-1 conversion between DOM trees and ProseMirror document models, handling malformed HTML and edge styles",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND02_001",
+      "name": "dom_parser_malformed_unclosed_tags",
+      "description": "Parsing HTML with unclosed inline tags balances marks cleanly without leaking across boundaries",
+      "boundaryCondition": "HTML snippet <p>Hello <b>world <i>italic",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "paste",
+          "text": "<p>Hello <b>world <i>italic",
+          "html": "<p>Hello <b>world <i>italic",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Hello "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ],
+                      "text": "world "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        },
+                        {
+                          "type": "em"
+                        }
+                      ],
+                      "text": "italic"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND02_002",
+      "name": "dom_parser_mismatched_closing_tags",
+      "description": "Parsing HTML with interleaved/overlapping closing tags splits marks across boundaries correctly",
+      "boundaryCondition": "HTML snippet <b>Hello <i>world</b> test</i>",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "paste",
+          "text": "<b>Hello <i>world</b> test</i>",
+          "html": "<b>Hello <i>world</b> test</i>",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ],
+                      "text": "Hello "
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        },
+                        {
+                          "type": "em"
+                        }
+                      ],
+                      "text": "world"
+                    },
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "em"
+                        }
+                      ],
+                      "text": " test"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND02_003",
+      "name": "dom_parser_empty_elements_and_whitespace",
+      "description": "Empty tags and whitespace-only text elements are collapsed into a single valid empty paragraph",
+      "boundaryCondition": "HTML snippet <div></div><p>   \\t\\n </p><span></span>",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "paste",
+          "text": "<div></div><p>   \t\n </p><span></span>",
+          "html": "<div></div><p>   \t\n </p><span></span>",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND02_004",
+      "name": "dom_parser_style_attribute_parsing",
+      "description": "Malformed/redundant style attributes with duplicate semicolons parse recognized marks and ignore unknown CSS",
+      "boundaryCondition": "CSS style=\"font-weight: bold; ;  color: red;  font-style: italic;\"",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "paste",
+          "text": "<span style=\"font-weight: bold; ;  color: red;  font-style: italic;\">Styled</span>",
+          "html": "<span style=\"font-weight: bold; ;  color: red;  font-style: italic;\">Styled</span>",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        },
+                        {
+                          "type": "em"
+                        }
+                      ],
+                      "text": "Styled"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND02_005",
+      "name": "dom_serializer_empty_textblock_br",
+      "description": "Serializing an empty paragraph to DOM generates a <p><br></p> placeholder for contenteditable caret hit-testing",
+      "boundaryCondition": "DOM serialization of doc containing empty paragraph",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "paste",
+          "text": "",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

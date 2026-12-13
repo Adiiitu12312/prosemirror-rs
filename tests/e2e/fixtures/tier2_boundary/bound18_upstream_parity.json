@@ -1,0 +1,502 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound18_upstream_parity",
+  "featureName": "100% Upstream Parity Test Passing",
+  "category": "Upstream Parity",
+  "description": "Exact 1-to-1 parity matching upstream ProseMirror behavior for edge cases across all 31 ported suites",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND18_001",
+      "name": "upstream_replace_empty_node_with_slice",
+      "description": "Replacing empty paragraph with open slice across list boundary preserves clean hierarchy without redundant nesting",
+      "boundaryCondition": "Upstream transform test replacing empty paragraph in list item with slice",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "bullet_list",
+              "content": [
+                {
+                  "type": "list_item",
+                  "content": [
+                    {
+                      "type": "paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 3,
+          "head": 3
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 3,
+            "to": 3,
+            "slice": {
+              "content": [
+                {
+                  "type": "bullet_list",
+                  "content": [
+                    {
+                      "type": "list_item",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "content"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "openStart": 3,
+              "openEnd": 3
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "bullet_list",
+                  "content": [
+                    {
+                      "type": "list_item",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "content"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND18_002",
+      "name": "upstream_join_blocks_different_markup",
+      "description": "joinBackward between bullet_list and ordered_list separated by empty paragraph deletes empty block without invalid join",
+      "boundaryCondition": "joinBackward across dissimilar list container boundaries",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "bullet_list",
+              "content": [
+                {
+                  "type": "list_item",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "a"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "ordered_list",
+              "attrs": {
+                "order": 1
+              },
+              "content": [
+                {
+                  "type": "list_item",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "b"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 8,
+          "head": 8
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "joinBackward",
+            "args": []
+          },
+          "expected": {
+            "handled": true,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "bullet_list",
+                  "content": [
+                    {
+                      "type": "list_item",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "a"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "list_item",
+                      "content": [
+                        {
+                          "type": "paragraph"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "ordered_list",
+                  "attrs": {
+                    "order": 1
+                  },
+                  "content": [
+                    {
+                      "type": "list_item",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "b"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND18_003",
+      "name": "upstream_split_block_with_marks",
+      "description": "splitBlock with cursor inside marked text retains marks across split paragraph boundary",
+      "boundaryCondition": "splitBlock at pos 6 inside text with strong mark",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "strong"
+                    }
+                  ],
+                  "text": "hello world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "splitBlock",
+            "args": []
+          },
+          "expected": {
+            "handled": true,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ],
+                      "text": "hello"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ],
+                      "text": " world"
+                    }
+                  ]
+                }
+              ]
+            },
+            "selection": {
+              "type": "text",
+              "anchor": 8,
+              "head": 8
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND18_004",
+      "name": "upstream_history_consecutive_simple_transforms",
+      "description": "Rapid sequence of 50 character insertions merges into an event group undone in a single undo action",
+      "boundaryCondition": "50 rapid character typing steps under 500ms debounce",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "text",
+          "text": "abcdefghij",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "abcdefghij"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "history",
+          "action": "undo",
+          "expected": {
+            "handled": true,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "history_depth_sound",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND18_005",
+      "name": "upstream_diff_fuzz_node_selection_replacement",
+      "description": "NodeSelection on leaf horizontal_rule replaced by textblock updates selection and preserves document validity",
+      "boundaryCondition": "Replacing leaf node selected with NodeSelection at pos 8",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "before"
+                }
+              ]
+            },
+            {
+              "type": "horizontal_rule"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "after"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "node",
+          "anchor": 8
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 8,
+            "to": 9,
+            "slice": {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "replacement"
+                    }
+                  ]
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "before"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "replacement"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "after"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

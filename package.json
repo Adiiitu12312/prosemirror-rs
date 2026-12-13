@@ -6,7 +6,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "npm run test:oracle && npm run test:parity-exceptions && npm run fuzz:oracle",
+    "test": "npm run test:oracle && npm run test:parity-exceptions && npm run fuzz:oracle && npm run test:e2e",
+    "test:e2e": "node scripts/run-e2e-tests.mjs",
+    "test:e2e:oracle": "node scripts/run-e2e-tests.mjs --oracle",
     "oracle": "node oracle/server.js",
     "test:oracle": "node oracle/test_oracle.js",
     "test:parity-exceptions": "node oracle/parity-exceptions.mjs",

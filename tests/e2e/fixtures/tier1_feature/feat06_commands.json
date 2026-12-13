@@ -1,0 +1,253 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat06_commands",
+  "featureName": "Editing Commands",
+  "category": "Core Commands",
+  "description": "Core editing commands execution, block manipulation, and selection handling",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT06_001",
+      "name": "command_join_backward_paragraphs",
+      "description": "`joinBackward` at start of second paragraph merges it into first paragraph.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hi"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "there"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 5,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "joinBackward",
+            "args": []
+          },
+          "expected": {
+            "handled": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT06_002",
+      "name": "command_split_block_paragraph",
+      "description": "`splitBlock` in middle of paragraph creates two paragraphs with cursor at start of second.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "HelloWorld"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "splitBlock",
+            "args": []
+          },
+          "expected": {
+            "handled": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT06_003",
+      "name": "command_wrap_in_blockquote",
+      "description": "`wrapIn` wraps selected paragraph within a `blockquote` node.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Quoted text"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 3,
+          "head": 3
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "wrapIn",
+            "args": [
+              "blockquote"
+            ]
+          },
+          "expected": {
+            "handled": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT06_004",
+      "name": "command_lift_out_of_blockquote",
+      "description": "`lift` removes wrapping `blockquote` and restores top-level paragraph.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "blockquote",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Quoted text"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 4,
+          "head": 4
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "lift",
+            "args": []
+          },
+          "expected": {
+            "handled": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT06_005",
+      "name": "command_set_block_type_heading",
+      "description": "`setBlockType` converts paragraph to heading with specified level attribute.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Title"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 2,
+          "head": 2
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "setBlockType",
+            "args": [
+              "heading",
+              {
+                "level": 1
+              }
+            ]
+          },
+          "expected": {
+            "handled": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

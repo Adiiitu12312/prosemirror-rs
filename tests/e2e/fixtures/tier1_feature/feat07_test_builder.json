@@ -1,0 +1,223 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat07_test_builder",
+  "featureName": "Test Builder DSL",
+  "category": "Core DSL",
+  "description": "Declarative document construction and selection tagging macros",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT07_001",
+      "name": "test_builder_single_cursor_tag",
+      "description": "Parsing `<p>Hello <a>world</p>` registers tag `a` at pos 6 without altering text string.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hello world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "test_builder_tag_lookup",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT07_002",
+      "name": "test_builder_selection_range_tags",
+      "description": "Parsing `<p>Hello <a>beautiful<b> world</p>` extracts range `anchor: 7, head: 16`.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hello beautiful world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 7,
+          "head": 16
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "test_builder_selection_tags",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT07_003",
+      "name": "test_builder_nested_structure_tags",
+      "description": "Tagging inside nested block elements (`<blockquote><p>text<a></p></blockquote>`) accounts for opening tokens.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "blockquote",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "text"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "test_builder_tag_lookup",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT07_004",
+      "name": "test_builder_mark_dsl_wrapping",
+      "description": "Declarative mark DSL `strong(\"bold\")` generates a text node with strong mark attached.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "strong"
+                    }
+                  ],
+                  "text": "bold"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "test_builder_mark_dsl",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT07_005",
+      "name": "test_builder_missing_tag_error",
+      "description": "Calling `tag(\"nonexistent\")` on `TaggedDoc` panics with descriptive error message.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tagged text"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "test_builder_missing_tag",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

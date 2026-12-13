@@ -1,0 +1,380 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound10_invariants",
+  "featureName": "6-Invariant Semantic Verification",
+  "category": "Semantic Invariants",
+  "description": "Verification of 6 semantic invariants: outcome validity, doc JSON equality, step map monotonicity, point mapping deletion flags, inverse step, and undone doc roundtrip",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND10_001",
+      "name": "invariant_step_inversion_identity_check",
+      "description": "Complex multi-block replacement inverted step restores initial document structure byte-for-byte",
+      "boundaryCondition": "doc -> step.apply() -> doc2 -> step.invert().apply() -> doc3 asserts doc == doc3",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Title"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Para 1"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Para 2"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 1,
+            "to": 14,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "New"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 1
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "New"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Para 2"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND10_002",
+      "name": "invariant_step_map_monotonicity_boundary",
+      "description": "Verifies all mapped positions satisfy pos1 <= pos2 => map(pos1) <= map(pos2) for non-deleted offsets",
+      "boundaryCondition": "Mapping all positions across ReplaceStep(3, 8, slice(\"XYZ\"))",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "abcdefghijklmn"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 3,
+            "to": 8,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "XYZ"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "abXYZhijklmn"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_map_sound",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND10_003",
+      "name": "invariant_deletion_flags_soundness",
+      "description": "Point mapping deletion flags (deletedBefore, deletedAfter, deletedAcross) are accurate at replacement boundaries",
+      "boundaryCondition": "Deletion flag verification at pos 3, pos 5, and pos 7 for step replacing 3..7",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "0123456789"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 3,
+            "to": 7,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "01A6789"
+                    }
+                  ]
+                }
+              ]
+            },
+            "stepMap": [
+              3,
+              4,
+              1
+            ]
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_map_sound",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND10_004",
+      "name": "invariant_doc_schema_validity_post_transform",
+      "description": "Invariant checks that resulting document after step satisfies all schema constraints (doc.check() succeeds)",
+      "boundaryCondition": "Schema content validation on transformed document",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "content"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 1,
+            "to": 8,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "updated"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "updated"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND10_005",
+      "name": "invariant_selection_within_doc_bounds",
+      "description": "Invariant checks that selection anchor and head are strictly within range [0, doc.content.size]",
+      "boundaryCondition": "Selection bounds assertion following transaction",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "short"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 2,
+            "head": 4
+          },
+          "expected": {
+            "selection": {
+              "type": "text",
+              "anchor": 2,
+              "head": 4
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

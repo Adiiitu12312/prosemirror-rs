@@ -1,0 +1,322 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound06_commands",
+  "featureName": "Editing Commands",
+  "category": "Commands & Interaction",
+  "description": "Core editing commands, selection manipulation, block splitting/joining at boundaries, and invalid parent wrapping",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND06_001",
+      "name": "command_split_block_unsplittable_node",
+      "description": "splitBlock called when selection is on an unsplittable leaf node or doc root returns handled=false",
+      "boundaryCondition": "splitBlock on NodeSelection of leaf node (horizontal_rule)",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "horizontal_rule"
+            }
+          ]
+        },
+        "selection": {
+          "type": "node",
+          "anchor": 0
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "splitBlock",
+            "args": []
+          },
+          "expected": {
+            "handled": false,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "horizontal_rule"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND06_002",
+      "name": "command_join_up_at_start_of_doc",
+      "description": "joinUp called when selection is in the very first block of the document returns handled=false",
+      "boundaryCondition": "joinUp with cursor at pos 1 inside first paragraph",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "first"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "second"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "joinUp",
+            "args": []
+          },
+          "expected": {
+            "handled": false,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "first"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "second"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND06_003",
+      "name": "command_wrap_in_invalid_parent",
+      "description": "wrapIn called with wrapper type disallowed by schema content constraints returns handled=false",
+      "boundaryCondition": "wrapIn(code_block) on bullet_list",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "bullet_list",
+              "content": [
+                {
+                  "type": "list_item",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "item"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 3,
+          "head": 3
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "wrapIn",
+            "args": [
+              "code_block"
+            ]
+          },
+          "expected": {
+            "handled": false,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "bullet_list",
+                  "content": [
+                    {
+                      "type": "list_item",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "item"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND06_004",
+      "name": "command_delete_selection_at_empty_textblock",
+      "description": "deleteSelection on collapsed cursor in empty paragraph returns handled=false without doc changes",
+      "boundaryCondition": "deleteSelection on collapsed selection at pos 1 in doc(p())",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "deleteSelection",
+            "args": []
+          },
+          "expected": {
+            "handled": false,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND06_005",
+      "name": "command_lift_at_root_level",
+      "description": "lift called when block is already a direct child of doc returns handled=false",
+      "boundaryCondition": "lift on top-level paragraph block",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "top level"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 3,
+          "head": 3
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "lift",
+            "args": []
+          },
+          "expected": {
+            "handled": false,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "top level"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

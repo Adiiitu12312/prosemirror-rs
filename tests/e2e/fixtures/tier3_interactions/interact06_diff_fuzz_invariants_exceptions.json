@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact06_diff_fuzz_invariants_exceptions",
+  "featureName": "fuzz_invariants_parity_exceptions",
+  "category": "Cross-Feature Interactions",
+  "description": "Differential Fuzzer IPC <-> 6-Invariant Semantic Verification <-> Parity Exceptions",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_06",
+      "name": "fuzz_invariants_parity_exceptions",
+      "description": "Differential Fuzzer IPC <-> 6-Invariant Semantic Verification <-> Parity Exceptions",
+      "features": [
+        "feat09_diff_fuzz_protocol",
+        "feat10_invariants",
+        "feat11_parity_exceptions"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sample"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 1,
+            "to": 4,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Simple"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Simpleple"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "parity_exception_check",
+          "target": "sliced_mapping_inverse_mirror",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "step_map_sound",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound09_diff_fuzz_protocol",
+  "featureName": "Differential Fuzzing Protocol",
+  "category": "Fuzzing & IPC Protocol",
+  "description": "JSON-lines IPC pipe communication between prosemirror-fuzz and Node oracle server, handling buffer boundaries and malformed payloads",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND09_001",
+      "name": "fuzz_ipc_malformed_json_rejection",
+      "description": "Sending unclosed or malformed JSON string over IPC pipe returns error response without crashing server",
+      "boundaryCondition": "Input string {\"doc\": {\\n to oracle stdin",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "fuzz_ipc_malformed_json",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND09_002",
+      "name": "fuzz_ipc_partial_chunk_buffering",
+      "description": "Feeding JSON payload in fragmented partial stream chunks buffers cleanly and executes only on EOF/newline",
+      "boundaryCondition": "Payload split across 2 chunks separated by 10ms delay",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "fuzz_ipc_chunk_buffering",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND09_003",
+      "name": "fuzz_ipc_large_payload_handling",
+      "description": "Document payload exceeding 1MB (5,000 paragraphs) processes over IPC pipe without stream truncation or buffer overflow",
+      "boundaryCondition": "1.2MB JSON request payload on stdin",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "fuzz_ipc_large_payload",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND09_004",
+      "name": "fuzz_ipc_empty_stdin_eof_handling",
+      "description": "Immediate EOF / empty input on stdin causes oracle server to terminate cleanly with exit code 0",
+      "boundaryCondition": "Closing stdin without writing data",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "fuzz_ipc_eof_exit",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND09_005",
+      "name": "fuzz_ipc_unknown_action_payload",
+      "description": "Request payload containing unrecognized action type returns {success: false, error: ...}",
+      "boundaryCondition": "JSON payload {\"action\": \"unsupported_xyz\"}",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "fuzz_ipc_unknown_action",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

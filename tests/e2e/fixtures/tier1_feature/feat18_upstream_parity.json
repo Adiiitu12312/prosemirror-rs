@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat18_upstream_parity",
+  "featureName": "100% Upstream Parity Test Passing",
+  "category": "Quality Assurance",
+  "description": "1-to-1 passing of 1,023 upstream test cases across 31 test suites",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT18_001",
+      "name": "upstream_join_backward_all_cases_pass",
+      "description": "All 17 `joinBackward` test cases in `tests/upstream/commands/cases.json` pass with identical doc and selection.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "upstream cases verification"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "upstream_verify_suite",
+          "suite": "commands",
+          "expected": {
+            "pass": true
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity",
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT18_002",
+      "name": "upstream_join_forward_all_cases_pass",
+      "description": "All 15 `joinForward` test cases in `tests/upstream/commands/cases.json` pass.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "upstream cases verification"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "upstream_verify_suite",
+          "suite": "commands",
+          "expected": {
+            "pass": true
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity",
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT18_003",
+      "name": "upstream_lift_and_wrap_cases_pass",
+      "description": "All `lift` and `wrapIn` test cases in `tests/upstream/commands/cases.json` pass.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "upstream cases verification"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "upstream_verify_suite",
+          "suite": "commands",
+          "expected": {
+            "pass": true
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity",
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT18_004",
+      "name": "upstream_schema_list_cases_pass",
+      "description": "All test cases in `tests/upstream/schema_list/cases.json` pass.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "upstream cases verification"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "upstream_verify_suite",
+          "suite": "commands",
+          "expected": {
+            "pass": true
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity",
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT18_005",
+      "name": "total_upstream_test_count_reaches_1023",
+      "description": "Full upstream test inventory encompasses 1,023 test cases across all 31 suites in CI.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "upstream_test_count_geq_1023",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

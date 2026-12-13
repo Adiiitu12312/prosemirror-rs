@@ -1,0 +1,119 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact13_history_branch_isolation",
+  "featureName": "history_branch_isolation",
+  "category": "Cross-Feature Interactions",
+  "description": "History Branch Isolation <-> Divergent Transactions <-> Selection Re-basing",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_13",
+      "name": "history_branch_isolation",
+      "description": "History Branch Isolation <-> Divergent Transactions <-> Selection Re-basing",
+      "features": [
+        "feat05_history",
+        "feat04_state",
+        "feat03_transform"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Branch Base"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 12,
+          "head": 12
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "text",
+          "text": " Edit Alpha",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Branch Base Edit Alpha"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "history",
+          "action": "undo",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Branch Base"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": " Edit Beta",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Branch Base Edit Beta"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "history",
+          "action": "redo",
+          "expected": {
+            "handled": false
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

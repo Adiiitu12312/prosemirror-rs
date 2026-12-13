@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact02_schema_dom_model",
+  "featureName": "custom_schema_contentmatch_dom_parse",
+  "category": "Cross-Feature Interactions",
+  "description": "Custom Schema ContentMatch <-> DOM Parser <-> Model Validation",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_02",
+      "name": "custom_schema_contentmatch_dom_parse",
+      "description": "Custom Schema ContentMatch <-> DOM Parser <-> Model Validation",
+      "features": [
+        "feat01_model",
+        "feat02_dom"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Title"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Loose text before heading"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "custom_schema_parse",
+          "text": "<span>Loose text before heading</span><h1>Title</h1><p>Paragraph 1</p>",
+          "expected": {
+            "handled": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound11_parity_exceptions",
+  "featureName": "Fuzz Parity Exceptions Management",
+  "category": "Parity & Exceptions",
+  "description": "Management and validation of documented parity exceptions in oracle/parity-exceptions.json across differential runs",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND11_001",
+      "name": "parity_exception_unknown_key_rejection",
+      "description": "Parity exception validator rejects unrecognized exception key not in specification",
+      "boundaryCondition": "Validation of entry with unrecognized key unknown_exception_key",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "parity_exception_validator_unknown_key",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND11_002",
+      "name": "parity_exception_malformed_rule_schema",
+      "description": "Exception entry missing required field \"rust\" or \"upstream\" fails schema validation",
+      "boundaryCondition": "Validation of malformed exception entry lacking required targets",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "parity_exception_schema_validation",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND11_003",
+      "name": "parity_exception_active_enforcement_match",
+      "description": "Testing mark_set_inverse_json verifies Rust and upstream outputs match documented exception targets",
+      "boundaryCondition": "MarkSetStep inverse evaluation matching parity-exceptions.json",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "test mark"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "addMark",
+            "from": 1,
+            "to": 5,
+            "mark": {
+              "type": "strong"
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ],
+                      "text": "test"
+                    },
+                    {
+                      "type": "text",
+                      "text": " mark"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "exception_permitted"
+    },
+    {
+      "id": "T2_BOUND11_004",
+      "name": "parity_exception_sliced_mapping_roundtrip",
+      "description": "Verifies sliced_mapping_inverse_mirror exception preserves documented roundtrip behavior (roundTrip: 4)",
+      "boundaryCondition": "Sliced mapping roundtrip evaluation matching documented exception",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "mapping text"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "sliced_mapping_roundtrip_check",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "step_map_sound",
+        "oracle_parity"
+      ],
+      "parityRequirement": "exception_permitted"
+    },
+    {
+      "id": "T2_BOUND11_005",
+      "name": "parity_exception_zero_unaccounted_mismatches",
+      "description": "Running 200 fuzz iterations against JS oracle produces exactly 0 mismatches outside documented exceptions",
+      "boundaryCondition": "Fuzz runner execution with 200 iterations and oracle verification",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "fuzz_zero_unaccounted_mismatches",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

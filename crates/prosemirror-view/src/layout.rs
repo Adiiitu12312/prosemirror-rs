@@ -1,6 +1,6 @@
 use prosemirror_state::EditorState;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LayoutRect {
     pub x: f32,
     pub y: f32,
@@ -125,17 +125,84 @@ impl ViewLayout {
         }
     }
 
-    pub fn coords_to_pos(&self, x: f32, y: f32) -> usize {
+    pub fn range_rect(&self, from: usize, to: usize) -> Option<LayoutRect> {
+        let (from, to) = if from > to { (to, from) } else { (from, to) };
+        if self.lines.is_empty() {
+            return None;
+        }
+        if from == to {
+            return Some(self.pos_to_coords(from));
+        }
+
+        let mut min_x = f32::MAX;
+        let mut min_y = f32::MAX;
+        let mut max_x = f32::MIN;
+        let mut max_y = f32::MIN;
+        let mut found = false;
+
         for line in &self.lines {
-            if y >= line.rect.y && y <= line.rect.y + line.rect.height {
-                for cluster in &line.clusters {
-                    if x <= cluster.rect.x + (cluster.rect.width / 2.0) {
-                        return cluster.pos;
-                    }
+            let mut line_matched = false;
+            for cluster in &line.clusters {
+                if cluster.pos >= from && cluster.pos < to {
+                    min_x = min_x.min(cluster.rect.x);
+                    min_y = min_y.min(cluster.rect.y);
+                    max_x = max_x.max(cluster.rect.x + cluster.rect.width);
+                    max_y = max_y.max(cluster.rect.y + cluster.rect.height);
+                    found = true;
+                    line_matched = true;
                 }
-                return line.to;
+            }
+            if !line_matched && line.from <= to && line.to >= from {
+                min_x = min_x.min(line.rect.x);
+                min_y = min_y.min(line.rect.y);
+                max_x = max_x.max(line.rect.x + line.rect.width);
+                max_y = max_y.max(line.rect.y + line.rect.height);
+                found = true;
             }
         }
-        self.lines.last().map(|l| l.to).unwrap_or(0)
+
+        if found {
+            Some(LayoutRect {
+                x: min_x,
+                y: min_y,
+                width: (max_x - min_x).max(2.0),
+                height: (max_y - min_y).max(24.0),
+            })
+        } else {
+            None
+        }
+    }
+
+    pub fn coords_to_pos(&self, x: f32, y: f32) -> usize {
+        if self.lines.is_empty() {
+            return 0;
+        }
+
+        let target_line = if y < self.lines[0].rect.y {
+            &self.lines[0]
+        } else if y >= self.lines.last().unwrap().rect.y + self.lines.last().unwrap().rect.height {
+            self.lines.last().unwrap()
+        } else {
+            let mut chosen = &self.lines[0];
+            for (i, line) in self.lines.iter().enumerate() {
+                let next_top = if i + 1 < self.lines.len() {
+                    self.lines[i + 1].rect.y
+                } else {
+                    line.rect.y + line.rect.height
+                };
+                if y >= line.rect.y && y < next_top {
+                    chosen = line;
+                    break;
+                }
+            }
+            chosen
+        };
+
+        for cluster in &target_line.clusters {
+            if x <= cluster.rect.x + cluster.rect.width / 2.0 {
+                return cluster.pos;
+            }
+        }
+        target_line.to
     }
 }

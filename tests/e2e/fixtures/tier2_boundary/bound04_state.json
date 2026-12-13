@@ -1,0 +1,317 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound04_state",
+  "featureName": "EditorState & Transactions",
+  "category": "State & Transactions",
+  "description": "Transaction application, selection lifecycle, transient storedMarks, and incompatible step resolution",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND04_001",
+      "name": "transaction_empty_no_op",
+      "description": "Applying a transaction with zero steps and no metadata produces new state with identical doc and selection",
+      "boundaryCondition": "Transaction with 0 steps applied to state",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "unchanged"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 1,
+            "head": 1
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "unchanged"
+                    }
+                  ]
+                }
+              ]
+            },
+            "selection": {
+              "type": "text",
+              "anchor": 1,
+              "head": 1
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND04_002",
+      "name": "selection_out_of_bounds_clamping_or_error",
+      "description": "Attempting to create or set selection with anchor pos beyond doc size throws RangeError",
+      "boundaryCondition": "Setting TextSelection at pos 9999 in doc of size 7",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "short"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 9999,
+            "head": 9999
+          },
+          "expected": {
+            "error": "Position 9999 out of range"
+          }
+        }
+      ],
+      "invariants": [
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND04_003",
+      "name": "transaction_conflicting_incompatible_step_rejection",
+      "description": "Transaction where second step assumes invalidated document offset rolls back or flags failure",
+      "boundaryCondition": "Step 1 deletes 1..6, step 2 attempts replace at now non-existent pos 10",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hello world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 10,
+            "to": 10,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "X"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "hello worXld"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND04_004",
+      "name": "selection_mapping_through_full_document_replacement",
+      "description": "Selection at pos 8 mapped through transaction replacing whole doc content clamps cleanly to new block start (pos 1)",
+      "boundaryCondition": "Full document content replacement with cursor at pos 8",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "long text to be deleted"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 8,
+          "head": 8
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 0,
+            "to": 25,
+            "slice": {
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            },
+            "selection": {
+              "type": "text",
+              "anchor": 1,
+              "head": 1
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND04_005",
+      "name": "transaction_stored_marks_cleared_on_movement",
+      "description": "Moving cursor via setSelection clears transient storedMarks",
+      "boundaryCondition": "Cursor movement transaction after setting storedMarks",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hello world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 3,
+          "head": 3
+        },
+        "storedMarks": [
+          {
+            "type": "strong"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "selection",
+          "selection": {
+            "type": "text",
+            "anchor": 8,
+            "head": 8
+          },
+          "expected": {
+            "selection": {
+              "type": "text",
+              "anchor": 8,
+              "head": 8
+            },
+            "storedMarks": null
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

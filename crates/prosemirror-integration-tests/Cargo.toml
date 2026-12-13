@@ -15,7 +15,12 @@ prosemirror-state.workspace = true
 prosemirror-test-builder.workspace = true
 prosemirror-transform.workspace = true
 prosemirror-view.workspace = true
+serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
+
+[[test]]
+name = "e2e_suite"
+path = "../../tests/e2e/e2e_suite.rs"
 
 [[test]]
 name = "commands"

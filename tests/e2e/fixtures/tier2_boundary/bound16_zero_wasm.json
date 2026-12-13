@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound16_zero_wasm",
+  "featureName": "Zero Wasm-Bindgen Dependency Leakage",
+  "category": "Portability & Architecture",
+  "description": "Isolation of web browser dependencies, ensuring zero wasm-bindgen leakage into native desktop builds",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND16_001",
+      "name": "wasm_leakage_default_build_dependency_scan",
+      "description": "Default cargo build dependency tree contains 0 occurrences of wasm-bindgen, web-sys, or js-sys",
+      "boundaryCondition": "Cargo dependency graph audit without --features web",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "default_dependencies_no_wasm",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "tree_acyclic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND16_002",
+      "name": "wasm_leakage_no_default_features_audit",
+      "description": "Compiling with --no-default-features guarantees complete absence of web bindings",
+      "boundaryCondition": "Cargo tree with --no-default-features on prosemirror-view",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "wasm_no_default_features_audit",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "tree_acyclic",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND16_003",
+      "name": "wasm_feature_flag_gating_check",
+      "description": "All browser DOM APIs in prosemirror-view are strictly gated behind #[cfg(feature = \"web\")]",
+      "boundaryCondition": "Feature flag gating check for \"web\" feature in prosemirror-view",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "web_feature_flag_isolated",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND16_004",
+      "name": "wasm_symbols_absence_in_native_binary",
+      "description": "Desktop executable examples/editor-app contains zero exported or imported wasm-bindgen symbols",
+      "boundaryCondition": "Native binary symbol audit for wasm_bindgen in editor-app",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "native_app_zero_wasm_symbols",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND16_005",
+      "name": "wasm_headless_ci_isolation",
+      "description": "CI integration test suites execute directly as native binaries without requiring a browser or wasm runtime",
+      "boundaryCondition": "CI cargo test matrix running native binaries",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ci_native_test_independence",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

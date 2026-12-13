@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat11_parity_exceptions",
+  "featureName": "Fuzz Parity Exceptions Management",
+  "category": "Fuzzing & Oracle",
+  "description": "Strict validation of documented parity exceptions with zero unlisted divergences",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT11_001",
+      "name": "parity_exception_sliced_mapping_inverse_mirror",
+      "description": "Validates documented mirror difference between upstream `[null, 2]` vs Rust `[1, 0]`.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "parity_exception_check",
+          "target": "oracle/parity-exceptions.json",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity_exception_verified"
+      ],
+      "parityRequirement": "exception_permitted"
+    },
+    {
+      "id": "T1_FEAT11_002",
+      "name": "parity_exception_mark_set_inverse_json",
+      "description": "Upstream produces nested array for MarkSetStep inverse; Rust flattens steps to sequence.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "parity_exception_check",
+          "target": "oracle/parity-exceptions.json",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity_exception_verified"
+      ],
+      "parityRequirement": "exception_permitted"
+    },
+    {
+      "id": "T1_FEAT11_003",
+      "name": "parity_exception_collab_redo_selection",
+      "description": "Validates pinned selection position after collaborative redo conflict resolution.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "parity_exception_check",
+          "target": "oracle/parity-exceptions.json",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity_exception_verified"
+      ],
+      "parityRequirement": "exception_permitted"
+    },
+    {
+      "id": "T1_FEAT11_004",
+      "name": "parity_exceptions_zero_undocumented_mismatches",
+      "description": "Running 200 fuzz iterations produces 0 mismatches outside the 3 documented exceptions.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "fuzz_zero_undocumented_divergence",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "exception_permitted"
+    },
+    {
+      "id": "T1_FEAT11_005",
+      "name": "parity_exception_schema_validation",
+      "description": "`oracle/parity-exceptions.json` must be valid JSON containing required exception keys.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "parity_exceptions_json_valid",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "workspace_manifests_valid"
+      ],
+      "parityRequirement": "exception_permitted"
+    }
+  ]
+}

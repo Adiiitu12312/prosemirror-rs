@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 4,
+  "featureId": "workflow05_fuzzing_stress_recovery",
+  "featureName": "fuzzing_stress_recovery_session",
+  "category": "Real-World Workflows",
+  "description": "Fuzzing Stress & Recovery Session: 20-step random invertible burst with 6-invariant oracle verification, adversarial injection, and full rollback",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T4_SCN_05",
+      "name": "fuzzing_stress_recovery_session",
+      "description": "Fuzzing Stress & Recovery Session: 20-step random invertible burst with 6-invariant oracle verification, adversarial injection, and full rollback",
+      "complexity": "High",
+      "features": [
+        "feat03_transform",
+        "feat05_history",
+        "feat09_diff_fuzz_protocol",
+        "feat10_invariants",
+        "feat11_parity_exceptions",
+        "feat19_adversarial_hardening"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Seed Heading"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "strong"
+                    }
+                  ],
+                  "text": "Bold start"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "adversarial_stress",
+          "iterations": 20,
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 9999,
+            "to": 10000,
+            "slice": {
+              "content": [],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "error": "out of range"
+          }
+        },
+        {
+          "type": "history",
+          "action": "undo",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 1
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Seed Heading"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ],
+                      "text": "Bold start"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

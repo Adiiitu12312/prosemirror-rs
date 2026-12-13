@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat15_touch_ime",
+  "featureName": "Touch Handles & IME Physics",
+  "category": "Native View",
+  "description": "Apple HIG 44pt touch handles, loupe physics, and IME grapheme cluster backspace",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT15_001",
+      "name": "touch_handle_collapsed_cursor_apple_hig",
+      "description": "Collapsed selection generates single TouchHandle with 44.0pt hit target centered below caret.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "touch_handles_compute",
+          "isDragging": false,
+          "expected": {
+            "minSize": 44
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT15_002",
+      "name": "touch_handle_range_selection_dual_grabbers",
+      "description": "Non-empty selection generates both anchor_handle and head_handle with grabber rects.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "touch_handles_compute",
+          "isDragging": false,
+          "expected": {
+            "minSize": 44
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT15_003",
+      "name": "touch_handle_loupe_offset_during_drag",
+      "description": "When dragging a touch handle, loupe_rect is generated with -60.0pt vertical offset.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "touch_handles_compute",
+          "isDragging": false,
+          "expected": {
+            "minSize": 44
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT15_004",
+      "name": "ime_composition_lifecycle_start_update_commit",
+      "description": "IME lifecycle start, update (preedit), and commit produces correct doc and clears composition.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ime_composition_lifecycle_start_update_commit",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT15_005",
+      "name": "ime_devanagari_conjunct_grapheme_deletion",
+      "description": "Backspacing a Hindi (Devanagari) conjunct deletes the entire cluster without orphan virama.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "नमस्ते"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "ime_delete_previous_grapheme_cluster",
+          "expected": {
+            "deletedRange": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

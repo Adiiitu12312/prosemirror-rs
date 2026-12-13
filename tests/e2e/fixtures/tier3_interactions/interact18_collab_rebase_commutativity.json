@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact18_collab_rebase_commutativity",
+  "featureName": "collab_rebase_commutativity",
+  "category": "Cross-Feature Interactions",
+  "description": "Collab-Style Rebase <-> Step Mapping Inversion <-> 6-Invariant Semantic Preservation",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_18",
+      "name": "collab_rebase_commutativity",
+      "description": "Collab-Style Rebase <-> Step Mapping Inversion <-> 6-Invariant Semantic Preservation",
+      "features": [
+        "feat03_transform",
+        "feat10_invariants",
+        "feat04_state"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ABCDE"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "collab_rebase",
+          "clientA": {
+            "from": 2,
+            "to": 3,
+            "insert": "X"
+          },
+          "clientB": {
+            "from": 4,
+            "to": 5,
+            "insert": "Y"
+          },
+          "expected": {
+            "converged": true,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "AXCYE"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

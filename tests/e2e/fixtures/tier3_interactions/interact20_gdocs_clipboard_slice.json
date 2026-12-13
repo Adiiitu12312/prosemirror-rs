@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact20_gdocs_clipboard_slice",
+  "featureName": "gdocs_clipboard_slice_layout_refresh",
+  "category": "Cross-Feature Interactions",
+  "description": "Google Docs Clipboard HTML <-> DOM Parser <-> Slice Insertion <-> View Layout Refresh",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_20",
+      "name": "gdocs_clipboard_slice_layout_refresh",
+      "description": "Google Docs Clipboard HTML <-> DOM Parser <-> Slice Insertion <-> View Layout Refresh",
+      "features": [
+        "feat02_dom",
+        "feat04_state",
+        "feat12_native_layout"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Base paragraph."
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 5,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "google_docs_paste",
+          "html": "<b id=\"docs-internal-guid-123\"><span style=\"font-weight:700;\">pasted</span></b>",
+          "expected": {
+            "handled": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

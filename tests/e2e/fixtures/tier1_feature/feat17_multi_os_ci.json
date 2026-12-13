@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat17_multi_os_ci",
+  "featureName": "Multi-OS Remote CI Verification",
+  "category": "System & Platform",
+  "description": "Clean remote CI compilation and test execution on Ubuntu, Windows, and macOS",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT17_001",
+      "name": "ci_matrix_covers_three_major_operating_systems",
+      "description": "`.github/workflows/ci.yml` defines matrix with `ubuntu-latest`, `windows-latest`, and `macos-latest`.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ci_matrix_covers_3_os",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "ci_pipeline_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT17_002",
+      "name": "ci_cargo_check_and_test_steps_defined",
+      "description": "Workflow includes `cargo check --workspace --all-targets` and `cargo test --workspace --all-targets --no-fail-fast`.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ci_check_and_test_configured",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "ci_pipeline_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT17_003",
+      "name": "ci_clippy_zero_warnings_enforced",
+      "description": "Workflow includes `cargo clippy --workspace --all-targets -- -D warnings`.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ci_clippy_warnings_as_errors",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "ci_pipeline_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT17_004",
+      "name": "ci_differential_fuzzer_step_configured",
+      "description": "Workflow executes `cargo run --bin prosemirror-fuzz -- --iterations 200 --oracle oracle/server.js`.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ci_fuzzer_step_present",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "ci_pipeline_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT17_005",
+      "name": "ci_native_dependencies_audit_step",
+      "description": "Workflow includes dedicated `native-dependencies` job asserting zero wasm-bindgen leakage.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "system_assertion",
+          "target": "ci_native_deps_job_present",
+          "expected": {
+            "status": "pass"
+          }
+        }
+      ],
+      "invariants": [
+        "ci_pipeline_valid"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

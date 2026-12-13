@@ -1,0 +1,98 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact03_selection_layout_caret",
+  "featureName": "transaction_selection_layout_caret",
+  "category": "Cross-Feature Interactions",
+  "description": "Transaction Selection Transform <-> View Layout pos_to_coords <-> Caret Calculation",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_03",
+      "name": "transaction_selection_layout_caret",
+      "description": "Transaction Selection Transform <-> View Layout pos_to_coords <-> Caret Calculation",
+      "features": [
+        "feat04_state",
+        "feat12_native_layout"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hello world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 6,
+            "to": 6,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": " beautiful"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Hello beautiful world"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 16,
+          "expected": {
+            "coords": {
+              "x": 127.5,
+              "y": 0,
+              "width": 2,
+              "height": 24
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc",
+        "layout_monotonic"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

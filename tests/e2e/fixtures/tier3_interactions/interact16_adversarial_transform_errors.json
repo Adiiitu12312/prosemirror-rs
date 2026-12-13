@@ -1,0 +1,66 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact16_adversarial_transform_errors",
+  "featureName": "adversarial_transform_error_handling",
+  "category": "Cross-Feature Interactions",
+  "description": "Tier 5 Adversarial Coverage Hardening <-> Transform Error Handling",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_16",
+      "name": "adversarial_transform_error_handling",
+      "description": "Tier 5 Adversarial Coverage Hardening <-> Transform Error Handling",
+      "features": [
+        "feat19_adversarial_hardening",
+        "feat03_transform",
+        "feat01_model"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Safe buffer"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 1000,
+            "to": 1005,
+            "slice": {
+              "content": [],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "error": "out of range"
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

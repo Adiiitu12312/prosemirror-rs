@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact08_touch_handles_hig_loupe",
+  "featureName": "touch_handles_hig_loupe",
+  "category": "Cross-Feature Interactions",
+  "description": "Touch Selection Handles <-> Apple HIG 44pt Physics <-> Loupe Geometry",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_08",
+      "name": "touch_handles_hig_loupe",
+      "description": "Touch Selection Handles <-> Apple HIG 44pt Physics <-> Loupe Geometry",
+      "features": [
+        "feat15_touch_ime",
+        "feat12_native_layout",
+        "feat04_state"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Touch selection target"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "touch_handles_compute",
+          "isDragging": false,
+          "expected": {
+            "minSize": 44
+          }
+        },
+        {
+          "type": "touch_handles_compute",
+          "isDragging": true,
+          "point": [
+            42.5,
+            50
+          ],
+          "expected": {
+            "loupeRect": {
+              "x": 2.5,
+              "y": -10,
+              "width": 80,
+              "height": 50
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

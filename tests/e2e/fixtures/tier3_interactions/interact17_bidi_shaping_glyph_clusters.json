@@ -1,0 +1,64 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact17_bidi_shaping_glyph_clusters",
+  "featureName": "cosmic_text_bidi_glyph_clusters",
+  "category": "Cross-Feature Interactions",
+  "description": "cosmic-text Font Metrics <-> ViewLayout Glyph Clusters <-> BiDi Reordering",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_17",
+      "name": "cosmic_text_bidi_glyph_clusters",
+      "description": "cosmic-text Font Metrics <-> ViewLayout Glyph Clusters <-> BiDi Reordering",
+      "features": [
+        "feat14_cosmic_text",
+        "feat12_native_layout",
+        "feat01_model"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ABC שלום DEF"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 5,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 5,
+          "expected": {
+            "coords": {
+              "x": 34,
+              "y": 0,
+              "width": 2,
+              "height": 24
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 2,
+  "featureId": "bound03_transform",
+  "featureName": "Transform Steps & StepMap",
+  "category": "Transformations",
+  "description": "Invertible steps, position mapping across step maps, inverted step ranges, and edge replacement",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T2_BOUND03_001",
+      "name": "step_map_exact_boundary_association",
+      "description": "Mapping position at the exact boundary of a replacement with assoc=-1 stays left while assoc=1 advances right",
+      "boundaryCondition": "Position mapping at pos 3 of replacement range 3..5 with replacement size 3",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "abcdef"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 3,
+          "head": 3
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 3,
+            "to": 5,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "XYZ"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "abXYZef"
+                    }
+                  ]
+                }
+              ]
+            },
+            "stepMap": [
+              3,
+              2,
+              3
+            ]
+          }
+        }
+      ],
+      "invariants": [
+        "step_map_sound",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND03_002",
+      "name": "replace_step_zero_length_identity",
+      "description": "ReplaceStep with from == to and Slice.empty acts as identity operation with empty step map range [pos, 0, 0]",
+      "boundaryCondition": "ReplaceStep(1, 1, Slice.empty)",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hello"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 1,
+            "to": 1,
+            "slice": {
+              "content": [],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "hello"
+                    }
+                  ]
+                }
+              ]
+            },
+            "stepMap": [
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_map_sound",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND03_003",
+      "name": "replace_step_inverted_positions_mapping",
+      "description": "ReplaceStep constructed with inverted positions (from > to) records negative oldSize [from, -(from-to), 0] and duplicates backward range",
+      "boundaryCondition": "ReplaceStep(5, 2, Slice.empty) on doc with \"Hello\"",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hello"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 5,
+          "head": 5
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 5,
+            "to": 2,
+            "slice": {
+              "content": [],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Hellello"
+                    }
+                  ]
+                }
+              ]
+            },
+            "stepMap": [
+              5,
+              -3,
+              0
+            ]
+          }
+        }
+      ],
+      "invariants": [
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND03_004",
+      "name": "overlapping_replace_step_mapping",
+      "description": "Mapping a range (2, 6) across a replacement step that replaces inner range (3, 5) with a 10-char string",
+      "boundaryCondition": "Step replacing (3, 5) with \"ABCDEFGHIJ\" while mapping outer interval (2, 6)",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "12345678"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 2,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 3,
+            "to": 5,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ABCDEFGHIJ"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "12ABCDEFGHIJ5678"
+                    }
+                  ]
+                }
+              ]
+            },
+            "stepMap": [
+              3,
+              2,
+              10
+            ]
+          }
+        }
+      ],
+      "invariants": [
+        "step_map_sound",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T2_BOUND03_005",
+      "name": "replace_around_step_join_boundary",
+      "description": "ReplaceAroundStep joining two adjacent paragraph blocks preserving structural gap bounds",
+      "boundaryCondition": "ReplaceAroundStep(6, 8, 7, 7, Slice.empty, 0, true) joining two paragraphs",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hello"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 6,
+          "head": 6
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replaceAround",
+            "from": 6,
+            "to": 8,
+            "gapFrom": 7,
+            "gapTo": 7,
+            "slice": {
+              "content": [],
+              "openStart": 0,
+              "openEnd": 0
+            },
+            "insert": 0,
+            "structure": true
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "helloworld"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_map_sound",
+        "step_invertible",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

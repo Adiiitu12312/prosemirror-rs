@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 4,
+  "featureId": "workflow04_native_editor_ime",
+  "featureName": "native_desktop_editor_interaction",
+  "category": "Real-World Workflows",
+  "description": "Native Desktop Editor Interaction: Multi-script text input, Japanese IME composition, touch drag selection, loupe physics, and AccessKit tree updates",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T4_SCN_04",
+      "name": "native_desktop_editor_interaction",
+      "description": "Native Desktop Editor Interaction: Multi-script text input, Japanese IME composition, touch drag selection, loupe physics, and AccessKit tree updates",
+      "complexity": "High",
+      "features": [
+        "feat04_state",
+        "feat12_native_layout",
+        "feat13_accesskit",
+        "feat14_cosmic_text",
+        "feat15_touch_ime"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Section overview text."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Body paragraph 2."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Closing summary."
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "composition",
+          "phase": "commit",
+          "text": "東京",
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "東京Section overview text."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Body paragraph 2."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Closing summary."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "touch_handles_compute",
+          "isDragging": true,
+          "point": [
+            100,
+            36
+          ],
+          "expected": {
+            "minSize": 44
+          }
+        },
+        {
+          "type": "accessibility_query",
+          "query": "build_tree",
+          "expected": {
+            "rootId": 1,
+            "roles": [
+              "Document",
+              "Paragraph"
+            ]
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "selection_inside_doc"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

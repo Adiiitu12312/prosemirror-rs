@@ -1,0 +1,106 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 3,
+  "featureId": "interact14_commands_wrapin_lift_dfa",
+  "featureName": "commands_wrapin_lift_dfa",
+  "category": "Cross-Feature Interactions",
+  "description": "Command wrapIn / lift <-> ContentMatch DFA Constraints",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T3_INT_14",
+      "name": "commands_wrapin_lift_dfa",
+      "description": "Command wrapIn / lift <-> ContentMatch DFA Constraints",
+      "features": [
+        "feat06_commands",
+        "feat03_transform",
+        "feat01_model"
+      ],
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Item text"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 10
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "command",
+          "command": {
+            "name": "wrapIn",
+            "args": [
+              "blockquote"
+            ]
+          },
+          "expected": {
+            "handled": true,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "blockquote",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Item text"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "command",
+          "command": {
+            "name": "lift",
+            "args": []
+          },
+          "expected": {
+            "handled": true,
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Item text"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "oracle_parity"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

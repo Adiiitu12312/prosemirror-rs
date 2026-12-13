@@ -644,6 +644,8 @@ impl AccessibilityBuilder {
             _ if is_root => AccessibilityRole::Document,
             "heading" => AccessibilityRole::Heading,
             "blockquote" => AccessibilityRole::Blockquote,
+            "bullet_list" | "ordered_list" => AccessibilityRole::List,
+            "list_item" => AccessibilityRole::ListItem,
             _ if node.is_inline() => AccessibilityRole::InlineTextBox,
             _ => AccessibilityRole::Paragraph,
         };
@@ -661,7 +663,12 @@ impl AccessibilityBuilder {
         let index = self.nodes.len();
         let id = index as u64 + 1;
         self.nodes.push(AccessibilityNode {
-            id, role, label, value: node.text().map(str::to_owned), children: Vec::new(),
+            id,
+            role,
+            label,
+            value: node.text().map(str::to_owned),
+            children: Vec::new(),
+            bounds: None,
         });
         let contains_focus = match self.target {
             AccessibilityFocus::Document => is_root,

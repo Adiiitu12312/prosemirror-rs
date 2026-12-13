@@ -1,0 +1,221 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat19_adversarial_hardening",
+  "featureName": "Tier 5 Adversarial Coverage Hardening",
+  "category": "Quality Assurance",
+  "description": "Adversarial inputs, stress tests, deep nesting, and error recovery",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT19_001",
+      "name": "adversarial_nested_block_stress_depth_10",
+      "description": "Deeply nested blockquotes (10 levels deep) with arbitrary replace steps and complete inverse restoration.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "blockquote",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Nested quote"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "adversarial_stress",
+          "iterations": 10,
+          "expected": {
+            "valid": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT19_002",
+      "name": "adversarial_large_document_1000_nodes",
+      "description": "Document containing 1,000 paragraphs subjected to random insertions and deletions at boundaries.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "adversarial_stress",
+          "iterations": 10,
+          "expected": {
+            "valid": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_map_sound"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT19_003",
+      "name": "adversarial_overlapping_mark_boundaries",
+      "description": "Rapidly alternating `AddMark` and `RemoveMark` on overlapping character ranges maintains valid fragment tree.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "adversarial_stress",
+          "iterations": 10,
+          "expected": {
+            "valid": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT19_004",
+      "name": "adversarial_surrogate_pair_boundary_slicing",
+      "description": "Slicing or replacing across UTF-16 surrogate pairs (emoji or complex script) clamps to valid code point boundary.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hello 👨‍👩‍👧‍👦 family"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "adversarial_stress",
+          "iterations": 10,
+          "expected": {
+            "valid": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT19_005",
+      "name": "adversarial_empty_slice_replacement_loop",
+      "description": "Sequence of 50 empty slice replacements at document extremes (pos 0, pos size) preserves document integrity.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "adversarial_stress",
+          "iterations": 10,
+          "expected": {
+            "valid": true
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

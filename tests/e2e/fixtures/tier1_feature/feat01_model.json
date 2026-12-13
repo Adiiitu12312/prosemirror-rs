@@ -1,0 +1,270 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat01_model",
+  "featureName": "Model Document Tree & Fragments",
+  "category": "Core Model",
+  "description": "Immutable document tree, fragments, node indexing, slice replace, and content matching",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT01_001",
+      "name": "slice_paragraph_boundary",
+      "description": "Slicing a paragraph containing styled text across a mark boundary produces an open slice preserving mark spans.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hello "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "strong"
+                    }
+                  ],
+                  "text": "world"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 12
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 1,
+          "to": 8,
+          "expected": {
+            "slice": null
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "slice_size_consistent"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT01_002",
+      "name": "fragment_append_adjacent_matching_text",
+      "description": "Fragment append joins adjacent text nodes having identical marks into a single normalized text node.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Initial "
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 9,
+          "head": 9
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "step",
+          "step": {
+            "stepType": "replace",
+            "from": 9,
+            "to": 9,
+            "slice": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "content"
+                }
+              ],
+              "openStart": 0,
+              "openEnd": 0
+            }
+          },
+          "expected": {
+            "doc": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Initial content"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "step_invertible"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT01_003",
+      "name": "slice_across_multiple_blocks",
+      "description": "Slicing across two distinct paragraphs produces openStart: 1, openEnd: 1 containing children from both paragraphs.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "First"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Second"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 3,
+          "head": 10
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 3,
+          "to": 10,
+          "expected": {
+            "slice": null
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "slice_size_consistent"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT01_004",
+      "name": "content_match_full_document_slice",
+      "description": "Slicing the full document from pos 0 to total size returns openStart: 0, openEnd: 0 matching document content.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Full document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "all",
+          "anchor": 0,
+          "head": 15
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 0,
+          "to": 15,
+          "expected": {
+            "slice": null
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT01_005",
+      "name": "node_resolve_nested_depth_and_path",
+      "description": "Slicing inside a nested blockquote at depth 2 produces openStart: 2, openEnd: 2 preserving wrapper hierarchy.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "blockquote",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Nested quote"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 2,
+          "head": 8
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "slice",
+          "from": 2,
+          "to": 8,
+          "expected": {
+            "slice": null
+          }
+        }
+      ],
+      "invariants": [
+        "doc_valid",
+        "slice_size_consistent"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}

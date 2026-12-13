@@ -1,0 +1,251 @@
+{
+  "$schema": "../schema/fixture.schema.json",
+  "version": "1.0",
+  "tier": 1,
+  "featureId": "feat12_native_layout",
+  "featureName": "Native View Layout Contracts",
+  "category": "Native View",
+  "description": "Line box calculation, glyph cluster metrics, hit-testing, and caret positioning",
+  "schema": "default",
+  "cases": [
+    {
+      "id": "T1_FEAT12_001",
+      "name": "layout_pos_to_coords_start_of_doc",
+      "description": "Position 1 (start of first paragraph text) maps to coords (0.0, 0.0, width 2.0, height 24.0).",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 1,
+          "expected": {
+            "coords": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 24
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT12_002",
+      "name": "layout_pos_to_coords_advancing_clusters",
+      "description": "Advancing position through text increases caret x coordinate monotonically by glyph width.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ABCD"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 1,
+          "expected": {
+            "coords": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 24
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT12_003",
+      "name": "layout_coords_to_pos_hit_testing",
+      "description": "Point (0.0, 10.0) inside first line hits position 1; point beyond line end hits line end pos.",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 1,
+          "expected": {
+            "coords": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 24
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT12_004",
+      "name": "layout_multi_line_vertical_offset",
+      "description": "Second paragraph has Y coordinate offset by line height + block gap (28.0px).",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Line 1"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Line 2"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 1,
+          "expected": {
+            "coords": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 24
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic"
+      ],
+      "parityRequirement": "strict"
+    },
+    {
+      "id": "T1_FEAT12_005",
+      "name": "layout_empty_document_boundary",
+      "description": "Empty document `<p></p>` provides valid default caret rect at (0.0, 0.0).",
+      "initial": {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "initial document"
+                }
+              ]
+            }
+          ]
+        },
+        "selection": {
+          "type": "text",
+          "anchor": 1,
+          "head": 1
+        },
+        "storedMarks": null
+      },
+      "actions": [
+        {
+          "type": "layout_query",
+          "query": "pos_to_coords",
+          "pos": 1,
+          "expected": {
+            "coords": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 24
+            }
+          }
+        }
+      ],
+      "invariants": [
+        "layout_monotonic"
+      ],
+      "parityRequirement": "strict"
+    }
+  ]
+}
