@@ -14,7 +14,8 @@
     "test:parity-exceptions": "node oracle/parity-exceptions.mjs",
     "fuzz:oracle": "node oracle/fuzz_oracle.js",
     "fixtures": "node oracle/generate_fixtures.js",
-    "test:tier5": "node scripts/run_tier5_adversarial.mjs"
+    "test:tier5": "node scripts/run_tier5_adversarial.mjs",
+    "test:challenge": "node scripts/empirical_challenge_m4_tier5.mjs"
   },
   "dependencies": {
     "orderedmap": "2.1.1",
