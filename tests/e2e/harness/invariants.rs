@@ -10,8 +10,8 @@ pub fn verify_invariants(state: &EditorState, invariants: &[String]) {
             }
             "selection_inside_doc" => {
                 let from = state.selection.from();
-                let to = state.selection.to();
-                let size = state.doc.content_size();
+                let to = state.selection.to(&state.doc);
+                let size = state.doc.content().size();
                 assert!(
                     from <= size && to <= size,
                     "selection_inside_doc: selection ({from}..{to}) exceeds document size ({size})"
@@ -19,7 +19,7 @@ pub fn verify_invariants(state: &EditorState, invariants: &[String]) {
             }
             "step_invertible" => {
                 state.doc.check().expect("step_invertible: doc valid");
-                let size = state.doc.content_size();
+                let size = state.doc.content().size();
                 let pos = size.min(1);
                 let test_step = Step::replace(pos, pos, prosemirror_model::Slice::empty());
                 let inv = test_step.invert(&state.doc);
@@ -32,7 +32,7 @@ pub fn verify_invariants(state: &EditorState, invariants: &[String]) {
                 }
             }
             "step_map_sound" => {
-                let size = state.doc.content_size();
+                let size = state.doc.content().size();
                 let map = StepMap::single(0, 0, 0);
                 for pos in [0, size / 2, size] {
                     let mapped = map.map(pos, 1);

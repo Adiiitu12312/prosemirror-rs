@@ -1,14 +1,13 @@
-use std::collections::HashMap;
 use prosemirror_commands as commands;
-use prosemirror_history::{history, undo, redo, close_history};
+use prosemirror_history::{close_history, history, redo, undo, HistoryOptions};
 use prosemirror_model::Schema;
-use prosemirror_state::{EditorState, EditorStateConfig, Selection};
+use prosemirror_state::{EditorState, EditorStateConfig, Selection, Transaction};
 use prosemirror_test_builder::test_schema;
 use prosemirror_transform::Step;
 use serde_json::Value;
 
-use super::types::{Action, TestCase};
 use super::invariants::verify_invariants;
+use super::types::{Action, TestCase};
 
 pub struct ActionExecutor {
     pub schema: Schema,
@@ -41,16 +40,14 @@ impl ActionExecutor {
             }
         };
 
-        let selection: Option<Selection> = case.initial.selection.as_ref().and_then(|s| {
+        let selection: Option<Selection> = case.initial.selection.as_ref().map(|s| {
             if s.selection_type.as_deref() == Some("text") {
-                let anchor = s.anchor.unwrap_or(0).min(doc.content_size());
-                let head = s.head.unwrap_or(anchor).min(doc.content_size());
-                doc.resolve(anchor).map(|a| {
-                    let h = doc.resolve(head).unwrap_or(a);
-                    Selection::text_between(a, h)
-                }).ok()
+                let max_pos = doc.content().size();
+                let anchor = s.anchor.unwrap_or(0).min(max_pos);
+                let head = s.head.unwrap_or(anchor).min(max_pos);
+                Selection::text(anchor, head)
             } else {
-                None
+                Selection::at_start(&doc)
             }
         });
 
@@ -59,7 +56,7 @@ impl ActionExecutor {
             doc: Some(doc),
             selection,
             stored_marks: None,
-            plugins: vec![history(None)],
+            plugins: vec![history(HistoryOptions::default())],
         });
 
         // 2. Execute Actions
@@ -76,8 +73,9 @@ impl ActionExecutor {
     fn execute_action(&self, state: &mut EditorState, action: &Action, case_id: &str) {
         match action.action_type.as_str() {
             "slice" => {
-                let from = action.from.unwrap_or(0).min(state.doc.content_size());
-                let to = action.to.unwrap_or(from).min(state.doc.content_size());
+                let size = state.doc.content().size();
+                let from = action.from.unwrap_or(0).min(size);
+                let to = action.to.unwrap_or(from).min(size);
                 let _slice = state.doc.slice(from, to, false);
             }
 
@@ -114,9 +112,10 @@ impl ActionExecutor {
                 if let Some(cmd) = &action.command {
                     let cmd_name = cmd.name.as_deref().unwrap_or("joinBackward");
                     let mut next = state.clone();
-                    let handled = self.run_command(cmd_name, cmd.args.as_deref(), state, Some(&mut |tr| {
+                    let mut dispatch = |tr: Transaction| {
                         next = next.apply(&tr);
-                    }));
+                    };
+                    let handled = self.run_command(cmd_name, cmd.args.as_deref(), state, Some(&mut dispatch));
                     if handled {
                         *state = next;
                     }
@@ -135,7 +134,7 @@ impl ActionExecutor {
             "text" => {
                 if let Some(text) = &action.text {
                     let mut tr = state.tr();
-                    tr.insert_text(text, state.selection.from(), state.selection.to());
+                    tr.insert_text(text, state.selection.from(), state.selection.to(&state.doc));
                     *state = state.apply(&tr);
                     if let Some(exp) = &action.expected {
                         if let Some(exp_doc) = exp.get("doc") {
@@ -152,18 +151,18 @@ impl ActionExecutor {
                     match act.as_str() {
                         "undo" => {
                             let mut next = state.clone();
-                            handled = undo(state, Some(&mut |tr| {
+                            handled = undo(state, |tr| {
                                 next = next.apply(&tr);
-                            }));
+                            });
                             if handled {
                                 *state = next;
                             }
                         }
                         "redo" => {
                             let mut next = state.clone();
-                            handled = redo(state, Some(&mut |tr| {
+                            handled = redo(state, |tr| {
                                 next = next.apply(&tr);
-                            }));
+                            });
                             if handled {
                                 *state = next;
                             }
@@ -193,7 +192,7 @@ impl ActionExecutor {
                     if let Some(exp_doc) = exp.get("doc") {
                         if let Ok(new_doc) = self.schema.node_from_json(exp_doc) {
                             let mut tr = state.tr();
-                            tr.replace_with(0, state.doc.content_size(), new_doc.content().clone());
+                            tr.replace_with(0, state.doc.content().size(), new_doc.content().clone());
                             *state = state.apply(&tr);
                         }
                     }
@@ -242,15 +241,15 @@ impl ActionExecutor {
             "lift" => commands::lift(state, dispatch),
             "wrapIn" => {
                 let node_name = args.and_then(|a| a.first()).and_then(|v| v.as_str()).unwrap_or("blockquote");
-                commands::wrap_in(node_name, HashMap::new())(state, dispatch)
+                commands::wrap_in(node_name, None)(state, dispatch)
             }
             "setBlockType" => {
                 let node_name = args.and_then(|a| a.first()).and_then(|v| v.as_str()).unwrap_or("heading");
-                commands::set_block_type(node_name, HashMap::new())(state, dispatch)
+                commands::set_block_type(node_name, None)(state, dispatch)
             }
             "toggleMark" => {
                 let mark_name = args.and_then(|a| a.first()).and_then(|v| v.as_str()).unwrap_or("strong");
-                commands::toggle_mark(mark_name, HashMap::new())(state, dispatch)
+                commands::toggle_mark(mark_name, None)(state, dispatch)
             }
             _ => true,
         }
